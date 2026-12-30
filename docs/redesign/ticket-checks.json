@@ -1,0 +1,34 @@
+[
+  {
+    "name": "Production styles",
+    "ok": true
+  },
+  {
+    "name": "Continue initially disabled",
+    "ok": true
+  },
+  {
+    "name": "Sold out disabled",
+    "ok": true
+  },
+  {
+    "name": "Keyboard selection",
+    "ok": true
+  },
+  {
+    "name": "Quantity 2 subtotal",
+    "ok": true
+  },
+  {
+    "name": "light ticket layout across 9 widths",
+    "ok": true
+  },
+  {
+    "name": "dark ticket layout across 9 widths",
+    "ok": true
+  },
+  {
+    "name": "Selected item and quantity passed to next step",
+    "ok": true
+  }
+]

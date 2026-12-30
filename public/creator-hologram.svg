@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 156" fill="none">
+  <defs>
+    <linearGradient id="light" x2="1" y2=".5">
+      <stop stop-color="#8ffeff"/><stop offset=".37" stop-color="#43cdee"/><stop offset=".72" stop-color="#b1a3ff"/><stop offset="1" stop-color="#f490ff"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1=".1" x2="1" y2=".55">
+      <stop stop-color="#6bffff"/><stop offset=".28" stop-color="#399aba"/><stop offset=".6" stop-color="#1b395e"/><stop offset="1" stop-color="#9655af"/>
+    </linearGradient>
+    <linearGradient id="beam" x2="0" y2="1">
+      <stop stop-color="#27caf7" stop-opacity=".6"/><stop offset="1" stop-color="#9b69ff" stop-opacity=".05"/>
+    </linearGradient>
+    <pattern id="scan" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0h3" stroke="#c8faff" opacity=".27"/></pattern>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
+    <g id="person" stroke="url(#light)" stroke-width="1.25">
+      <path d="M66 65v10c-4 8-18 6-24 15l-4 13c-2 14 77 14 74 0l-4-13c-5-9-20-7-24-15V65" fill="url(#skin)"/>
+      <path d="M58 51c-5-5-5 7 0 10 1 7 11 17 17 17 7 0 15-9 17-17 4-2 6-15 0-10V39H58Z" fill="url(#skin)"/>
+      <path d="M56 53c-3-10-2-17 4-19 3-16 40-11 34 11l-2 9c-1-6-3-7-5-11-12 3-20-5-24-1-4 2-4 6-5 11Z" fill="url(#skin)"/>
+      <path d="M56 82q18 14 38 0M42 92q32 14 66 0" opacity=".5"/>
+    </g>
+  </defs>
+  <path d="M105 34l8-14h23m-27 8h15m-13-4h21m-28 8h15M12 92h13m-13 4h21m-21 4h18m-18 4h11" stroke="url(#light)" opacity=".58"/>
+  <g stroke="url(#light)">
+    <circle cx="29" cy="34" r="11" stroke-dasharray="22 4 35 8"/><circle cx="29" cy="34" r="8" stroke-dasharray="18 3" opacity=".65"/>
+    <ellipse cx="75" cy="74" rx="62" ry="23" transform="rotate(-8 75 74)" stroke-dasharray="56 10 25 9 70 10" opacity=".7"/>
+    <ellipse cx="75" cy="74" rx="55" ry="24" transform="rotate(11 75 74)" stroke-dasharray="2 4" opacity=".7"/>
+    <ellipse cx="75" cy="125" rx="46" ry="17" stroke-width="3" stroke-dasharray="25 10 26 6 70 20" opacity=".5"/>
+    <ellipse cx="75" cy="123" rx="37" ry="13" stroke-width="2"/>
+    <ellipse cx="75" cy="122" rx="30" ry="10" stroke-dasharray="3 3"/>
+  </g>
+  <ellipse cx="75" cy="123" rx="37" ry="12" fill="url(#light)" opacity=".5" filter="url(#glow)"/>
+  <path d="M40 105l15 20q20 9 40 0l16-20Z" fill="url(#beam)"/>
+  <use href="#person" filter="url(#glow)"/><use href="#person"/>
+  <path d="M44 90q31 11 62 0l5 15q-36 17-72 0Z" fill="url(#scan)"/>
+  <path d="M18 68c-5 46 122 27 116-5" stroke="url(#light)" stroke-width="1.4"/>
+  <g fill="#89ffff"><circle cx="42" cy="89" r="2"/><circle cx="112" cy="119" r="1.4"/><circle cx="18" cy="68" r="2"/></g>
+  <g fill="#fa91ff"><circle cx="115" cy="75" r="2"/><circle cx="45" cy="21" r="1.6"/><circle cx="132" cy="96" r="2"/></g>
+</svg>

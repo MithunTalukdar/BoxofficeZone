@@ -1,0 +1,1 @@
+ALTER TABLE "review" ADD COLUMN "hiddenByAdmin" BOOLEAN NOT NULL DEFAULT false;

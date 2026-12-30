@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 595 395" width="595" height="395"><g fill="#000000">
+    <path d="M225 338 A184 148 0 0 1 225 57" fill="none" stroke="#000000" stroke-width="9" stroke-linecap="round"/>
+    <path d="M242 323 A164 132 0 0 1 242 72" fill="none" stroke="#000000" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M214 352 A202 162 0 0 1 114 235" fill="none" stroke="#000000" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M214 43 A202 162 0 0 0 114 160" fill="none" stroke="#000000" stroke-width="3.5" stroke-linecap="round"/>
+    <polygon points="103,197.5 113,187 123,197.5 113,208"/>
+    <circle cx="242" cy="72" r="5.5"/>
+    <circle cx="242" cy="323" r="5.5"/>
+  </g><g fill="#000000" transform="translate(595 0) scale(-1 1)">
+    <path d="M225 338 A184 148 0 0 1 225 57" fill="none" stroke="#000000" stroke-width="9" stroke-linecap="round"/>
+    <path d="M242 323 A164 132 0 0 1 242 72" fill="none" stroke="#000000" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M214 352 A202 162 0 0 1 114 235" fill="none" stroke="#000000" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M214 43 A202 162 0 0 0 114 160" fill="none" stroke="#000000" stroke-width="3.5" stroke-linecap="round"/>
+    <polygon points="103,197.5 113,187 123,197.5 113,208"/>
+    <circle cx="242" cy="72" r="5.5"/>
+    <circle cx="242" cy="323" r="5.5"/>
+  </g><g fill="#000000"><rect x="249.5" y="46" width="96" height="4" rx="2"/><rect x="249.5" y="346" width="96" height="4" rx="2"/></g></svg>

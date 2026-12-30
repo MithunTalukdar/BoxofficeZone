@@ -1,0 +1,176 @@
+const en = {
+  hero: {
+    badge: "Visibility & Growth Platform",
+    words: ["Grow", "With", "BoxOfficeZone."],
+    paragraph:
+      "Powerful visibility and promotion tools designed to help festival organizers and creators reach larger audiences, gain recognition, and grow faster inside the ecosystem.",
+    ctaPrimary: "Explore Marketing Tools",
+    ctaSecondary: "Boost Your Visibility",
+    dashboard: {
+      label: "Live Dashboard",
+      badge: "Spotlight Active",
+      metrics: [
+        { label: "Audience Reached", delta: "+12%" },
+        { label: "Profile Views", delta: "+8%" },
+        { label: "Homepage Rank", delta: "Top 5" },
+      ],
+      today: "today",
+      trendLabel: "Visibility Trend",
+      trendChange: "+96% this month",
+      placements: [
+        { label: "Homepage — Featured", pos: "#1" },
+        { label: "Spotlight Section", pos: "Active" },
+        { label: "Discovery Feed", pos: "Top 3" },
+        { label: "Trending Creators", pos: "#7" },
+      ],
+    },
+  },
+  platformMap: {
+    badge: "Platform Placement",
+    headingLine1: "Where You Appear",
+    headingLine2: "Inside the Platform",
+    hotspots: [
+      { label: "Homepage Hero", desc: "Top-of-page featured placement — the first thing every visitor sees." },
+      { label: "Spotlight Section", desc: "Dedicated spotlight cards shown to logged-in users in the discovery hub." },
+      { label: "Featured Carousel", desc: "Horizontal carousel of curated festivals and creators, visible site-wide." },
+      { label: "Trending Feed", desc: "Algorithmically surfaced in trending/discovery lists based on activity boost." },
+      { label: "Search Priority", desc: "Priority position in search results and filtered category pages." },
+    ],
+    mock: {
+      nav: ["Discover", "Submit", "Organizers", "Creators"],
+      featured: "FEATURED",
+      spotlightCol: "Spotlight",
+      featuredCol: "Featured",
+      top: "TOP",
+      trending: "Trending",
+      searchPriority: "Search Priority",
+    },
+  },
+  featureExplorer: {
+    badge: "Marketing Tools",
+    heading: "Your Promotion Toolkit",
+    tabs: [
+      {
+        label: "Spotlight",
+        headline: "Step into the Spotlight",
+        body: "Spotlight placement puts your festival or creator profile in the most visually prominent position on the platform. Reserved for active participants, spotlight features drive direct engagement from the platform's most active users.",
+        bullets: ["Above-the-fold placement", "Pulsing highlight animation", "Priority over standard listings", "Visible to all browsing users"],
+      },
+      {
+        label: "Homepage",
+        headline: "Own the Homepage",
+        body: "Homepage featuring places you directly on the most visited page of Box Office Zone. Every visitor — creator, submitter, audience member, or industry contact — sees your festival or profile first.",
+        bullets: ["First-impression real estate", "Rotating hero banner position", "Full-width visual card", "Highest platform-wide reach"],
+      },
+      {
+        label: "Sponsored",
+        headline: "Amplify With Sponsorship",
+        body: "Sponsored visibility gives your listing a promoted ribbon and ensures priority placement across all relevant sections — discovery feeds, search results, category pages, and featured carousels.",
+        bullets: ["Promoted ribbon badge", "Cross-platform placement", "Discovery feed priority", "Category page prominence"],
+      },
+      {
+        label: "Discovery",
+        headline: "Get Discovered",
+        body: "The discovery algorithm surfaces the most relevant and active listings to browsing users. Marketing tools give your profile the signals needed to rank higher and appear more frequently in personalized recommendation feeds.",
+        bullets: ["Algorithmic ranking boost", "Personalized recommendations", "Category-specific surfacing", "Activity-weighted placement"],
+      },
+      {
+        label: "Verified",
+        headline: "Build Trust at Scale",
+        body: "Verification is a visibility multiplier. A verified badge on your listing signals professional credibility across every touchpoint — driving higher submission rates, more audience trust, and better engagement.",
+        bullets: ["Platform-wide verified badge", "Trust signal on all listings", "Priority in curation decisions", "Enhanced credibility markers"],
+      },
+    ],
+    visuals: {
+      spotlightActiveBadge: "SPOTLIGHT ACTIVE",
+      spotlightCardTitle: "World Cinema Festival 2026",
+      spotlightCardSubtitle: "International · Feature Films",
+      spotlightBadge: "SPOTLIGHT",
+      spotlightStats: [
+        { value: "248", label: "Entries" },
+        { value: "62", label: "Countries" },
+        { value: "Top 10", label: "Ranking" },
+      ],
+      homepageBadge: "HOMEPAGE",
+      sponsoredNames: ["World Cinema Festival", "Indie Shorts Open", "Documentary Lab"],
+      sponsoredBadge: "SPONSORED",
+      sponsoredDesc: "International · Open",
+      discoverySignals: "Discovery Signals",
+      discoveryBars: [
+        { label: "Relevance Score", val: 94 },
+        { label: "Activity Boost", val: 88 },
+        { label: "Engagement Rate", val: 79 },
+        { label: "Platform Ranking", val: 96 },
+      ],
+      verifiedTitle: "Verified Organizer",
+      verifiedSubtitle: "Box Office Zone Certified",
+      verifiedTags: ["Trusted", "Professional", "Certified"],
+    },
+  },
+  impact: {
+    badge: "Real Impact",
+    headingLine1: "What Marketing",
+    headingLine2: "Actually Changes",
+    subtext: "The difference between a standard listing and an active marketing presence on Box Office Zone.",
+    colWithout: "Without",
+    colWith: "With BOZ",
+    rows: ["Profile Visibility", "Discovery Reach", "Submission Volume", "Audience Engagement", "Search Position"],
+    footer: "Representative outcomes from active marketing tool usage on the platform.",
+  },
+  membership: {
+    badge: "Membership Levels",
+    headingLine1: "Unlock More Reach",
+    headingLine2: "at Every Level",
+    reachLabel: "Platform Reach",
+    tiers: [
+      {
+        name: "Standard",
+        tag: "Entry",
+        tools: ["Public listing", "Basic discovery", "Profile page"],
+        locked: ["Spotlight", "Homepage", "Sponsored", "Verified", "Priority"],
+      },
+      {
+        name: "Pro",
+        tag: "Growth",
+        tools: ["Spotlight access", "Priority discovery", "Enhanced reach", "Advanced analytics"],
+        locked: ["Homepage hero", "Sponsored ribbon", "Verified badge"],
+      },
+      {
+        name: "Premium",
+        tag: "Maximum",
+        tools: ["Homepage featuring", "Sponsored placement", "Verified badge", "Maximum reach", "All tools unlocked"],
+        locked: [],
+      },
+    ],
+    footer: "Membership details and pricing are managed privately within your dashboard.",
+  },
+  broadcast: {
+    eyebrow: "Audience Reach",
+    headingLine1: "One Platform.",
+    headingLine2: "Unlimited Reach.",
+    paragraph:
+      "Every marketing tool you activate on Box Office Zone sends your festival or creator profile outward through the platform — reaching creators, submitters, audiences, industry professionals, and critics simultaneously.",
+    stats: [
+      { label: "Avg visibility increase" },
+      { label: "Active platform users" },
+      { label: "Reach with Pro tier" },
+      { label: "Submission volume boost" },
+    ],
+    audiences: ["Creators", "Submitters", "Audiences", "Directors", "Producers", "Industry Pros"],
+    center: { title: "YOUR FESTIVAL", subtitle: "or Creator Profile" },
+  },
+  finalCta: {
+    eyebrow: "Ready to Grow?",
+    headingLine1: "Be Seen.",
+    headingLine2: "Reach More.",
+    headingLine3: "Grow Faster.",
+    paragraph:
+      "Box Office Zone gives festival organizers and creators the most powerful visibility ecosystem in the film and arts industry.",
+    list: ["Homepage Featuring", "Spotlight Placement", "Sponsored Visibility", "Verified Presence", "Discovery Boost"],
+    ctaPrimary: "Boost Your Presence",
+    ctaSecondary: "Explore Visibility Tools",
+  },
+};
+
+export type Dict = typeof en;
+export default en;

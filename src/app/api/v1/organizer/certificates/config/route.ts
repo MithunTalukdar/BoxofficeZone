@@ -1,0 +1,95 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/lib/auth";
+import { requireOrganizerProAccess, getOrganizerFestival } from "@/lib/organizer-auth";
+
+export async function GET() {
+  const { organizerId, error } = await requireOrganizerProAccess("creative", "view");
+  if (error) return error;
+
+  const festival = await getOrganizerFestival(organizerId!);
+  return NextResponse.json({ data: festival?.certificateConfig ?? null }, { headers: { "Cache-Control": "private, no-store" } });
+}
+
+const textElementSchema = z.object({
+  id: z.string(),
+  type: z.literal("text"),
+  x: z.number(),
+  y: z.number(),
+  width: z.number(),
+  rotation: z.number(),
+  text: z.string(),
+  fontFamily: z.string(),
+  fontSize: z.number(),
+  fill: z.string(),
+  bold: z.boolean(),
+  italic: z.boolean(),
+  underline: z.boolean().optional(),
+  align: z.enum(["left", "center", "right"]),
+  letterSpacing: z.number(),
+});
+
+const imageElementSchema = z.object({
+  id: z.string(),
+  type: z.literal("image"),
+  x: z.number(),
+  y: z.number(),
+  width: z.number(),
+  height: z.number(),
+  rotation: z.number(),
+  src: z.string(),
+});
+
+const backgroundSchema = z.object({
+  mode: z.enum(["solid", "gradient", "image"]),
+  color: z.string(),
+  gradientFrom: z.string(),
+  gradientTo: z.string(),
+  image: z.string().nullable(),
+});
+
+const frameSchema = z.object({
+  width: z.number(),
+  color: z.string(),
+  style: z.enum(["solid", "dashed", "dotted"]),
+});
+
+const sceneSchema = z.object({
+  width: z.number(),
+  height: z.number(),
+  background: backgroundSchema,
+  frame: frameSchema.optional(),
+  elements: z.array(z.discriminatedUnion("type", [textElementSchema, imageElementSchema])),
+});
+
+const bodySchema = z.object({
+  scene: sceneSchema,
+});
+
+export async function PUT(request: Request) {
+  const { organizerId, error } = await requireOrganizerProAccess("creative", "manage");
+  if (error) return error;
+
+  const parsed = bodySchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: { code: "VALIDATION_ERROR", message: "Invalid request body.", details: parsed.error.issues } },
+      { status: 400 },
+    );
+  }
+
+  const festival = await getOrganizerFestival(organizerId!);
+  if (!festival) {
+    return NextResponse.json(
+      { error: { code: "NOT_FOUND", message: "Create a festival before saving a certificate template." } },
+      { status: 404 },
+    );
+  }
+
+  await prisma.festival.update({
+    where: { id: festival.id },
+    data: { certificateConfig: parsed.data },
+  });
+
+  return NextResponse.json({ data: parsed.data });
+}

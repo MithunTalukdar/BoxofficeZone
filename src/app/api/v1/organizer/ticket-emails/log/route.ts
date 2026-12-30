@@ -1,0 +1,16 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/auth";
+import { requireOrganizerMailOwner } from "@/lib/organizer-auth";
+
+export async function GET() {
+  const { session, error } = await requireOrganizerMailOwner();
+  if (error) return error;
+
+  const log = await prisma.organizerEmailLog.findMany({
+    where: { organizerId: session!.user.id, source: "ticket" },
+    orderBy: { createdAt: "desc" },
+    take: 200,
+  });
+
+  return NextResponse.json({ data: log });
+}

@@ -1,0 +1,4836 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  festivalSetupDraft FestivalSetupDraft?
+  id                      String      @id
+  name                    String
+  email                   String      @unique
+  emailVerified           Boolean
+  image                   String?
+  phone                   String?
+  role                    String      @default("creator")
+  creatorMembership       String      @default("free")
+  organizerMembership     String      @default("free")
+  creatorStickyNote       String?     @db.Text
+  organizerStickyNote     String?     @db.Text
+  creatorWalletDebt       Decimal     @default(0) @db.Decimal(10, 2)
+  organizerWalletDebt     Decimal     @default(0) @db.Decimal(10, 2)
+  // Cumulative lifetime MB of creator project video uploaded to Bunny
+  // through this account — only ever incremented (see
+  // src/app/api/v1/creator/video-upload/route.ts), never decremented on
+  // project delete. Used as the "used" figure in place of a live
+  // per-project sum only when PlatformSetting.creatorStorageFreeUpOnDelete
+  // is false. See src/lib/server/creator-storage.ts.
+  creatorStorageUsedMB    Float       @default(0)
+  // Per-organizer overrides of the BoxOfficeZone fee %, set by an admin from
+  // the Finance panels. Null = fall back to the plan-tier default
+  // (PlatformSetting.*FeeProPct/*FeePremiumPct). See
+  // src/lib/server/ticket-fee.ts and submission-fee.ts.
+  organizerTicketFeePct     Decimal? @db.Decimal(5, 2)
+  organizerSubmissionFeePct Decimal? @db.Decimal(5, 2)
+  // Last time this organizer opened the "My Submissions" panel — the
+  // sidebar's "new submissions" badge counts Submissions to their festivals
+  // with submittedAt after this (null = everything counts as new).
+  submissionsLastViewedAt DateTime?
+  hasOrganizerAccount     Boolean     @default(false)
+
+  // Self-service account deletion is undoable for 7 days: the account is locked and permanently
+  // deleted at deletionScheduledAt unless the emailed recovery link (stored only as a hash) is used.
+  deletionScheduledAt       DateTime?
+  deletionRecoveryTokenHash String?
+  hasJudgeAccess          Boolean     @default(false)
+  isAdmin                 Boolean     @default(false)
+  // Full, unrestricted admin access — bypasses adminRole permission checks
+  // entirely and is the only level allowed to manage AdminRole/admin
+  // assignments. Never settable through the admin UI itself.
+  isSuperAdmin            Boolean     @default(false)
+  // Null = a "legacy" full-access admin (isAdmin=true, no role assigned) —
+  // grandfathers in admins created before the role system existed. Once a
+  // role is assigned, access is restricted to that role's per-channel perms.
+  adminRoleId             String?
+  adminRole               AdminRole?  @relation(fields: [adminRoleId], references: [id], onDelete: SetNull)
+  suspended               Boolean     @default(false)
+  twoFactorEnabled        Boolean     @default(false)
+  recoveryEmail           String?
+  createdAt               DateTime
+  updatedAt               DateTime
+  sessions                Session[]
+  accounts                Account[]
+  twoFactor               TwoFactor[]
+
+  projects                     Project[]
+  organizedFestivals           Festival[]                    @relation("OrganizedFestivals")
+  judgeLinks                   Judge[]                       @relation("JudgeUser")
+  submissionsAsCreator         Submission[]                  @relation("SubmissionCreator")
+  submissionsAsOrganizer       Submission[]                  @relation("SubmissionOrganizer")
+  creatorEarnings              CreatorEarning[]
+  festivalInvitesAsOrganizer   FestivalInvite[]              @relation("FestivalInviteOrganizer")
+  festivalInvitesAsCreator     FestivalInvite[]              @relation("FestivalInviteCreator")
+  creatorProfile               CreatorProfile?
+  organizerProfile             OrganizerProfile?
+  organizerPayoutSettings      OrganizerPayoutSettings?
+  organizerPayoutRequests      OrganizerPayoutRequest[]
+  payouts                      Payout[]
+  creatorPayoutSettings        CreatorPayoutSettings?
+  creatorPayoutRequests        CreatorPayoutRequest[]
+  creatorStorageGrant          CreatorStorageGrant?
+  creatorVerificationRequest   CreatorVerificationRequest?
+  organizerVerificationRequest OrganizerVerificationRequest?
+  usernameChangeRequest        CreatorUsernameChangeRequest?
+  notifications                Notification[]
+  notificationsSent            Notification[]                @relation("NotificationSender")
+  marketingBookings            MarketingBooking[]
+  announcementsCreated         Announcement[]
+  feedback                     Feedback[]
+  favorites                    CreatorFavorite[]
+  submissionCartItems          SubmissionCartItem[]
+  customLists                  CustomList[]
+  orgFavorites                 OrganizerFavorite[]
+  orgCustomLists               OrgCustomList[]
+  creatorWebhooks              CreatorWebhook[]
+  organizerWebhooks            OrganizerWebhook[]
+  reviews                      Review[]
+  downloadRequestsAsCreator    DownloadRequest[]             @relation("DownloadRequestCreator")
+  downloadRequestsAsOrganizer  DownloadRequest[]             @relation("DownloadRequestOrganizer")
+  designServiceRequests        DesignServiceRequest[]
+  supportTickets               SupportTicket[]               @relation("SupportTicketRequester")
+  membershipSubscriptions      MembershipSubscription[]
+  walletAdjustments            WalletAdjustment[]
+  organizerTransactions        OrganizerTransaction[]
+  membershipCoupons            MembershipCoupon[]            @relation("MembershipCouponUser")
+  membershipCouponRedemptions  MembershipCouponRedemption[]  @relation("MembershipCouponRedeemer")
+  organizerRoles               OrganizerRole[]
+  organizerTeamMembers         OrganizerTeamMember[]         @relation("OrganizerTeamMemberOwner")
+  organizerTeamMemberLinks     OrganizerTeamMember[]         @relation("OrganizerTeamMemberUser")
+  organizerEmailLogs           OrganizerEmailLog[]
+  creatorRoles                 CreatorRole[]
+  creatorTeamMembers           CreatorTeamMember[]           @relation("CreatorTeamMemberOwner")
+  creatorTeamMemberLinks       CreatorTeamMember[]           @relation("CreatorTeamMemberUser")
+  ticketEmailTemplates         TicketEmailTemplate[]
+  festivalEmailTemplates       FestivalEmailTemplate[]
+  activityLogs                 ActivityLog[]
+  streamingPlan                OrganizerStreamingPlan?
+  autoMembershipGrants         AutoMembershipGrant[]
+  festivalArchives             FestivalArchive[]
+  inviteCreditPurchases        InviteCreditPurchase[]
+  festivalDonations            Donation[]                    @relation("FestivalDonations")
+  notificationPreferences      NotificationPreference[]
+
+  @@map("user")
+}
+
+// Per-user, per-dashboard notification settings. One row per (userId, audience)
+// — a dual-role account has a separate "creator" and "organizer" row. Absence
+// of a row means "everything on"; `disabledCategories` is the list of category
+// keys (matching the toggle keys in the dashboard Notifications panels) the
+// user has switched OFF. Checked by `createNotification` and by e-mail send
+// sites via `isNotificationCategoryEnabled`.
+model NotificationPreference {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  audience String // "creator" | "organizer"
+
+  disabledCategories Json    @default("[]")
+  notifyEmail        String?
+  digestFrequency    String? // creator panel only: "instant" | "daily" | "weekly"
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, audience])
+  @@map("notification_preference")
+}
+
+// An assignable admin role — a named bundle of per-channel (per admin-nav-
+// section, e.g. "users", "festivals", "tickets") view/edit/delete
+// permissions. Superadmins create these and assign them to admin accounts
+// by email; regular admins with a role assigned are restricted to it.
+model AdminRole {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  // Lets a superadmin grant this role's admins the "Access" impersonation
+  // button on Creators/Festivals — off by default like every other
+  // capability a role is created without. See callerCanImpersonate() in
+  // src/lib/auth-impersonation-plugin.ts.
+  canImpersonate Boolean @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  permissions AdminRolePermission[]
+  admins      User[]
+
+  @@map("admin_role")
+}
+
+model AdminRolePermission {
+  id        String    @id @default(cuid())
+  roleId    String
+  role      AdminRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  // Matches an admin nav section id (see src/app/admin/components/types.ts).
+  channel   String
+  canView   Boolean   @default(false)
+  canEdit   Boolean   @default(false)
+  canDelete Boolean   @default(false)
+
+  @@unique([roleId, channel])
+  @@map("admin_role_permission")
+}
+
+// Singleton row (fixed id) driving the admin's "auto membership" gift
+// campaign: anyone who joins between startDate/endDate as one of the
+// targeted roles gets a free plan for the configured duration, with an
+// admin-editable email. Only one campaign is configured at a time — editing
+// this row starts a new campaign; AutoMembershipGrant tracks who already
+// received *this* campaign's gift so re-saving the same settings (or
+// toggling isActive back on) never double-grants.
+model AutoMembershipSetting {
+  id              String   @id @default("singleton")
+  isActive        Boolean  @default(false)
+  campaignName    String   @default("")
+  startDate       DateTime
+  endDate         DateTime
+  targetCreator   Boolean  @default(true)
+  targetOrganizer Boolean  @default(true)
+  planId          String // "pro" | "premium"
+  durationType    String // "monthly" | "annual" | "custom"
+  durationDays    Int? // used when durationType = "custom" (a "season")
+  emailSubject    String
+  emailBody       String   @db.Text
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  grants AutoMembershipGrant[]
+
+  @@map("auto_membership_setting")
+}
+
+model AutoMembershipGrant {
+  id             String                @id @default(cuid())
+  settingId      String
+  setting        AutoMembershipSetting @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role           String // "creator" | "organizer"
+  planId         String
+  subscriptionId String?
+  grantedAt      DateTime              @default(now())
+
+  @@unique([settingId, userId, role])
+  @@map("auto_membership_grant")
+}
+
+model MembershipSubscription {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  role       String // "creator" | "organizer"
+  planId     String // "pro" | "premium"
+  billing    String // "monthly" | "annual"
+  paidVia    String // "wallet" | "razorpay" | "paypal"
+  amount     Decimal @db.Decimal(10, 2)
+  // The currency `amount` is actually charged/refunded in — plan prices are
+  // stored in USD (see getMembershipPricing), but a real Razorpay/PayPal
+  // charge converts into the buyer's own detected region currency (see
+  // previewMembershipCharge/purchaseMembership); "wallet" (Pay Later) stays
+  // USD, since it's charged straight to the USD wallet debt ledger.
+  currency   String  @default("USD")
+  couponCode String?
+
+  // Set only when paidVia is "paypal" — the real PayPal order/capture ids
+  // this subscription's payment was verified against (see src/lib/paypal.ts).
+  paypalOrderId   String?
+  paypalCaptureId String?
+
+  // Set only when paidVia is "razorpay" — the real Razorpay order/payment ids
+  // this subscription's payment was verified against (see src/lib/razorpay.ts).
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+
+
+  status       String    @default("active") // active | cancelled | downgraded | expired
+  purchasedAt  DateTime  @default(now())
+  expiresAt    DateTime
+  cancelledAt  DateTime?
+  refundAmount Decimal?  @db.Decimal(10, 2)
+
+  // Cancellation is admin-approved, not instant — filing a request only sets
+  // these fields; nothing about the plan changes until an admin resolves it.
+  cancellationStatus          String? // "Pending" | "Rejected" | null
+  cancellationRequestedAt     DateTime?
+  cancellationRejectionReason String?
+
+  // Subset of "7"/"2"/"1" reminder thresholds already emailed for this
+  // subscription — prevents the daily sweep from double-sending.
+  remindersSent String[] @default([])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, role])
+  @@index([status, expiresAt])
+  // Nullable, so unrelated wallet/admin-granted subscriptions (which never
+  // set these) can freely repeat null — but a real captured/verified
+  // payment reference can only ever back one subscription, guarding
+  // against a double-click or retried purchase double-granting a plan.
+  @@unique([paypalCaptureId])
+  @@unique([razorpayPaymentId])
+  @@map("membership_subscription")
+}
+
+// Admin-managed membership upgrade coupons — scoped to creator/organizer/both,
+// optionally to one specific user, with an optional global redemption cap and
+// expiry. Real usage tracking lives in MembershipCouponRedemption below: the
+// unique(couponId, userId) constraint is what makes a coupon single-use per
+// user (the redemption row itself is the "used or not" record).
+model MembershipCoupon {
+  id              String  @id @default(cuid())
+  code            String  @unique
+  discountPercent Decimal @db.Decimal(5, 2)
+  role            String  @default("both") // "creator" | "organizer" | "both"
+
+  userId String? // optional: restrict to one specific creator/organizer account
+  user   User?   @relation("MembershipCouponUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  maxRedemptions     Int? // null = unlimited
+  currentRedemptions Int       @default(0)
+  expiresAt          DateTime?
+  status             String    @default("active") // "active" | "disabled"
+  createdBy          String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  redemptions MembershipCouponRedemption[]
+
+  @@map("membership_coupon")
+}
+
+model MembershipCouponRedemption {
+  id       String           @id @default(cuid())
+  couponId String
+  coupon   MembershipCoupon @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User             @relation("MembershipCouponRedeemer", fields: [userId], references: [id], onDelete: Cascade)
+
+  role           String // "creator" | "organizer" — which membership this redemption was for
+  subscriptionId String? // the MembershipSubscription it was applied to
+
+  redeemedAt DateTime @default(now())
+
+  @@unique([couponId, userId])
+  @@map("membership_coupon_redemption")
+}
+
+// A unified, append-only audit trail across every high-value mutation in the
+// app (auth, purchases, festival lifecycle, submissions, wallet, moderation,
+// hosting/screening). Written via logActivity() in src/lib/activity-log.ts —
+// never created ad hoc — so the shape here stays consistent no matter which
+// route wrote the row. Successful actions only; failed/denied attempts are
+// intentionally not logged in this pass.
+model ActivityLog {
+  id String @id @default(cuid())
+
+  // Who did it. actorId is nullable for unauthenticated actions (e.g. a
+  // public ticket purchase). actorRole is a coarse, filter-friendly snapshot
+  // taken at write time — deliberately not a live join, so a later role
+  // change doesn't rewrite history. actorName/actorEmail are snapshots too,
+  // so they survive actor deletion.
+  actorId    String?
+  actor      User?   @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorRole  String
+  actorName  String?
+  actorEmail String?
+
+  // What happened. `action` is a specific dotted key (e.g. "ticket.purchase")
+  // from ACTIVITY_ACTIONS in src/lib/activity-log.ts. `category` is the
+  // coarser grouping used by the admin filter dropdown, stored redundantly
+  // so filtering is a plain indexed equality check.
+  action   String
+  category String
+
+  entityType String?
+  entityId   String?
+
+  // Free-form context for the detail view — never relied on for filtering.
+  metadata Json?
+
+  // Precomputed human-readable one-liner for the admin list.
+  summary String
+
+  ipAddress String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([actorRole, createdAt])
+  @@index([category, createdAt])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("activity_log")
+}
+
+// The organizer's active built-in-player streaming plan (BoxOfficeZone's own
+// video hosting, as opposed to an external platform) — one row per organizer,
+// replaced wholesale on "Change Plan". storageGB/price are snapshotted at
+// purchase time so a later edit to STREAMING_PLANS doesn't retroactively
+// resize an already-granted plan.
+model OrganizerStreamingPlan {
+  id          String @id @default(cuid())
+  organizerId String @unique
+  organizer   User   @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+
+  planId      String // "basic" | "standard" | "premium" | "custom" (admin grant)
+  storageGB   Int
+  price       Decimal  @db.Decimal(10, 2)
+  paidVia     String // "wallet" | "razorpay" | "paypal" | "admin_grant" (legacy rows may still read "direct")
+
+  // Set only when paidVia is "paypal" - the real PayPal order/capture ids
+  // this purchase's payment was verified against (see src/lib/paypal.ts).
+  paypalOrderId   String?
+  paypalCaptureId String?
+
+  // Set only when paidVia is "razorpay" - the real Razorpay order/payment
+  // ids this purchase's payment was verified against (see src/lib/razorpay.ts).
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+
+  purchasedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Set when an admin assigns/adjusts this plan from the Video & Storage
+  // console instead of the organizer buying it themselves — price is 0 and
+  // paidVia is "admin_grant" in that case.
+  grantedByAdminId   String?
+  grantedByAdminName String?
+  adminNote          String?
+
+  @@map("organizer_streaming_plan")
+}
+
+// Admin-editable overrides for the membership price table (src/lib/membership.ts
+// PLAN_PRICING). One row per role+planId; "free" is never priced so it has no
+// row. Missing rows fall back to the hardcoded defaults — see
+// src/lib/server/pricing.ts getMembershipPricing().
+model MembershipPricing {
+  id      String  @id @default(cuid())
+  role    String // "creator" | "organizer"
+  planId  String // "pro" | "premium"
+  monthly Decimal @db.Decimal(10, 2)
+  annual  Decimal @db.Decimal(10, 2)
+
+  updatedAt DateTime @updatedAt
+
+  @@unique([role, planId])
+  @@map("membership_pricing")
+}
+
+// Admin-editable branding for the Pro/Premium badge (src/components/
+// MembershipBadge.tsx) — global per tier, not per role (pricing already
+// varies by role via MembershipPricing above; branding doesn't need to).
+// Free/Standard intentionally has no row — that tier never shows a badge.
+model MembershipTierBadge {
+  id   String @id @default(cuid())
+  tier String @unique // "pro" | "premium"
+
+  label       String // default "Pro" / "Premium"
+  iconKey     String // key into the curated set in src/lib/membership-badge-icons.ts
+  accentColor String // single hex, e.g. "#2563eb"
+
+  // When set, completely replaces the icon+label+color pill with this
+  // image (object-fit: contain inside the caller's fixed size box, so an
+  // odd aspect ratio never breaks layout). A real hosted path from
+  // src/lib/local-media.ts (e.g. "/uploads/membership-badges/<id>.png"),
+  // never a data: URL — this field specifically needs to render in HTML
+  // emails too, where data: URLs aren't reliable.
+  badgeImageUrl String?
+
+  updatedAt DateTime @updatedAt
+
+  @@map("membership_tier_badge")
+}
+
+// Admin-editable overrides for the organizer streaming/screening plan prices
+// (src/app/organizer-dashboard/components/orgStreamingPlanShared.ts
+// STREAMING_PLANS) — organizer-only, screening plans don't exist for
+// creators. Missing rows fall back to the hardcoded defaults — see
+// src/lib/server/pricing.ts getStreamingPlanPricing().
+model StreamingPlanPricing {
+  id        String  @id @default(cuid())
+  planId    String  @unique // "basic" | "standard" | "premium"
+  price     Decimal @db.Decimal(10, 2)
+  // Null falls back to the hardcoded default in STREAMING_PLANS (same
+  // override-or-default convention as `price`).
+  storageGB Int?
+
+  updatedAt DateTime @updatedAt
+
+  @@map("streaming_plan_pricing")
+}
+
+// Admin-editable rows for the "Full Feature Comparison" table shown on the
+// creator/organizer upgrade panels (src/app/creator-dashboard/components/
+// UpgradePanel.tsx and src/app/organizer-dashboard/components/OrgUpgradePanel.tsx).
+// One row per feature per role; `order` controls display order. Cell values
+// are free text but special tokens ("Yes"/"No"/"Paid"/"Included") render as
+// icons/badges — see ComparisonCell in those components. If no rows exist for
+// a role, the hardcoded defaults in src/lib/planFeatureDefaults.ts are used —
+// see src/lib/server/planFeatures.ts getPlanFeatureRows().
+model PlanFeatureRow {
+  id       String @id @default(cuid())
+  role     String // "creator" | "organizer"
+  feature  String
+  standard String
+  pro      String
+  premium  String
+  order    Int    @default(0)
+
+  updatedAt DateTime @updatedAt
+
+  @@map("plan_feature_row")
+}
+
+// Admin-editable bullet lists shown on each plan card ("What you'll unlock") on the creator/organizer
+// upgrade panels. One row per role + plan; `features` is the ordered list of bullets. If no row exists,
+// the hardcoded defaults in src/lib/planFeatureDefaults.ts (PLAN_CARD_DEFAULTS) are used — see
+// src/lib/server/planFeatures.ts getPlanCardFeatures().
+model PlanCardFeatureList {
+  role     String // "creator" | "organizer"
+  plan     String // "free" | "pro" | "premium"
+  features String[]
+
+  updatedAt DateTime @updatedAt
+
+  @@id([role, plan])
+  @@map("plan_card_feature_list")
+}
+
+// Admin-editable "Submitter Invite Credit" packs — purchasable by any
+// organizer regardless of membership plan. Buying with "monthly" billing
+// grants a 30-day validity window, "annual" grants 365 days (matching
+// INVITE_WINDOW_DAYS in src/lib/invite-limits.ts). Falls back to the
+// hardcoded defaults in src/lib/inviteCreditDefaults.ts until an admin
+// saves changes — see src/lib/server/inviteCredits.ts.
+model InviteCreditPlan {
+  id           String   @id @default(cuid())
+  credits      Int
+  monthlyPrice Decimal  @db.Decimal(10, 2)
+  annualPrice  Decimal  @db.Decimal(10, 2)
+  order        Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  @@map("invite_credit_plan")
+}
+
+// Admin-editable override for how many invite credits each organizer
+// membership tier is granted per billing window. Falls back to
+// INVITE_LIMITS in src/lib/invite-limits.ts (free 0/0, pro 30/600,
+// premium 90/2000) until an admin saves a row for that planId — see
+// src/lib/server/inviteCredits.ts getInviteLimits().
+model InviteLimitOverride {
+  id        String   @id @default(cuid())
+  planId    String   @unique // "free" | "pro" | "premium"
+  monthly   Int
+  annual    Int
+  updatedAt DateTime @updatedAt
+
+  @@map("invite_limit_override")
+}
+
+// One row per Submitter Invite Credit grant — both purchased add-on packs
+// AND the free credits a membership plan grants are unified in this single
+// ledger, distinguished by `source`. This is what makes "remaining credits"
+// a single well-defined number and what ties membership-granted credits to
+// that membership's own lifecycle:
+//  - source="membership": granted automatically when a Pro/Premium plan is
+//    purchased/renewed (credits = admin-configured InviteLimitOverride for
+//    that plan+billing), amount=0, paidVia="plan". expiresAt is always set
+//    to the *subscription's* expiresAt, so leftover credits die with the
+//    membership rather than outliving it; if the membership ends early
+//    (replaced by a new purchase, downgraded, or an immediate-revert
+//    cancellation), expiresAt is pulled forward to "now" instead of waiting
+//    for its original date — see expireMembershipCredits() in
+//    src/lib/server/inviteCredits.ts.
+//  - source="purchase": a real purchase of a credit pack, own validity
+//    window independent of membership status — the purchase-history record
+//    shown in the admin Invite Credit Purchases page.
+// Consumption (see consumeCredit()) draws from "membership" rows before
+// "purchase" rows, matching the product rule that plan-included credits are
+// used up before purchased add-on credits are touched.
+model InviteCreditPurchase {
+  id          String   @id @default(cuid())
+  organizerId String
+  organizer   User     @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  credits     Int
+  creditsUsed Int      @default(0)
+  source      String   @default("purchase") // "membership" | "purchase"
+  billing     String // "monthly" | "annual" — determines the validity window
+  amount      Decimal  @db.Decimal(10, 2)
+  paidVia     String // "wallet" | "razorpay" | "paypal" | "plan"
+  purchasedAt DateTime @default(now())
+  expiresAt   DateTime
+
+  // `amount` above is always the USD value (the ledgers, wallet debt and admin
+  // revenue are all USD). For a Razorpay/PayPal charge the buyer pays in their
+  // own region currency: `currency` is that code and `chargedAmount` is what
+  // the gateway actually charged. Pay Later / membership-granted rows stay USD.
+  currency      String   @default("USD")
+  chargedAmount Decimal? @db.Decimal(12, 2)
+
+  // Set only when paidVia is "paypal" — the real PayPal order/capture ids
+  // this purchase's payment was verified against (see src/lib/paypal.ts).
+  paypalOrderId   String?
+  paypalCaptureId String?
+
+  // Set only when paidVia is "razorpay" — the real Razorpay order/payment ids
+  // this purchase's payment was verified against (see src/lib/razorpay.ts).
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+
+  @@index([organizerId])
+  // Nullable, so membership-granted/wallet-paid rows (which never set
+  // these) can freely repeat null — but a real captured/verified payment
+  // reference can only ever back one purchase, guarding against a
+  // double-click or retried purchase double-granting credits.
+  @@unique([paypalCaptureId])
+  @@unique([razorpayPaymentId])
+  @@map("invite_credit_purchase")
+}
+
+model WalletAdjustment {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  role         String // "creator" | "organizer"
+  delta        Decimal @db.Decimal(10, 2) // positive = added to debt, negative = reduced
+  reason       String
+  balanceAfter Decimal @db.Decimal(10, 2)
+  adminId      String
+
+  createdAt DateTime @default(now())
+
+  // Set once this adjustment was created as a payout clawback for a
+  // RefundRequest that resolved against a transaction whose payout had
+  // already gone out — see RefundRequest.clawbackAdjustmentId below.
+  refundRequestId String?
+
+  @@index([userId, role])
+  @@map("wallet_adjustment")
+}
+
+// Every refund/cancellation request on the platform funnels through this one
+// polymorphic table, whatever it's actually against (TicketOrder, Submission,
+// MembershipSubscription, MarketingBooking, Donation) — see
+// docs/refund-system-plan.md for the full design. Ticket orders alone go
+// through the organizer* fields first ("pending_organizer"); every other
+// entity type skips straight to "pending_admin". Only the admin's decision
+// ever calls a payment gateway.
+model RefundRequest {
+  id String @id @default(cuid())
+
+  // What's being refunded. entityType is a closed set the app code switches
+  // on (not a Prisma relation, since the target model differs) — mirrors how
+  // Notification already references polymorphic targets in this schema by id
+  // + a type discriminator rather than a relation.
+  entityType String // "TicketOrder" | "Submission" | "MembershipSubscription" | "MarketingBooking" | "Donation"
+  entityId   String
+
+  // Who asked for it, and in what capacity. Nullable because a ticket buyer
+  // is frequently a guest with no account at all (TicketOrder has no user
+  // relation — just buyerName/buyerEmail); identify a guest requester via
+  // the linked entity row instead (entityType/entityId) rather than here.
+  requestedById   String?
+  requestedByRole String  // "buyer" | "creator" | "organizer" | "admin"
+  reason          String? @db.Text
+
+  // Snapshot of what's being refunded, taken at request time so the amount
+  // shown to the organizer/admin doesn't drift if the underlying row changes.
+  requestedAmount Decimal @db.Decimal(10, 2)
+  currency        String
+  gateway         String? // "razorpay" | "paypal" | "wallet" | null (copied from the source row's paidVia)
+
+  // Two-stage state machine. organizer* fields stay null for every
+  // single-stage entity type (everything except TicketOrder).
+  status String @default("pending_organizer")
+  // "pending_organizer" | "pending_admin" | "rejected_by_organizer" |
+  // "rejected_by_admin" | "processing" | "refunded" | "failed"
+
+  organizerId           String? // who needs to act, for TicketOrder only
+  organizerDecisionAt   DateTime?
+  organizerDecisionById String?
+  organizerNote         String? @db.Text
+
+  adminDecisionAt   DateTime?
+  adminDecisionById String?
+  adminNote         String?  @db.Text
+  approvedAmount    Decimal? @db.Decimal(10, 2) // admin can approve a different amount than requestedAmount
+
+  // Gateway call outcome.
+  gatewayRefundId       String?
+  gatewayRefundedAmount Decimal?  @db.Decimal(10, 2)
+  refundedAt            DateTime?
+  failureReason         String?   @db.Text
+
+  // Set once a WalletAdjustment clawback (see WalletAdjustment.refundRequestId
+  // above) has been created for a payout that already claimed the underlying
+  // transaction, so retries don't double-debit the organizer.
+  clawbackAdjustmentId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([entityType, entityId])
+  @@index([status])
+  @@index([organizerId, status])
+  @@map("refund_request")
+}
+
+// A transaction the organizer records by hand — for money that changed hands
+// outside the platform's automatic flows (e.g. a marketing/design purchase
+// paid directly, a cash prize payout to a creator) and so has no Submission/
+// TicketOrder/MembershipSubscription/WalletAdjustment row of its own. Shown
+// alongside those automatic records in the organizer's Transactions list.
+model OrganizerTransaction {
+  id          String @id @default(cuid())
+  organizerId String
+  organizer   User   @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+
+  date     DateTime
+  type     String // "Submission Fees" | "Ticket Sales" | "Marketing Services" | "Design Services" | "Membership Plans" | "Awards/Prize Amount"
+  project  String
+  festival String?
+  amount   Decimal  @db.Decimal(10, 2)
+  status   String // "Received" | "Paid" | "Refunded" | "Processing"
+
+  createdAt DateTime @default(now())
+
+  @@index([organizerId])
+  @@map("organizer_transaction")
+}
+
+model CreatorProfile {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  username                  String  @unique
+  // Mirrors Festival.slugChangedOnce — the first username change is free and
+  // instant; every change after that files a CreatorUsernameChangeRequest
+  // instead (see src/lib/server/url-change-requests.ts).
+  usernameChangedOnce       Boolean @default(false)
+  designation               String?
+  city                      String?
+  country                   String?
+  language                  String? @default("English")
+  companyName               String?
+  companyRegistrationNumber String?
+  memberSince               String?
+  bio                       String?
+  phone                     String?
+  address                   String?
+  postalCode                String?
+  profileImage              String?
+  bannerImage               String?
+  isVerified                Boolean @default(false)
+  showTrackRecord           Boolean @default(true)
+  showAwards                Boolean @default(true)
+  // Up to a few languages shown in the public profile banner's meta row
+  // (EditProfilePanel's "Other Language(s) Known" picker), independent of
+  // `language` (the single "Main Language Known" field) above.
+  languages                 String[] @default([])
+  showLanguagesOnBanner     Boolean  @default(true)
+  // "all" (public), "festival" (signed-in organizers), "private" (owner
+  // only) — new profiles start "private" until the creator explicitly
+  // publishes (see EditProfilePanel's Profile Visibility picker).
+  profileVisibility         String  @default("private")
+
+  birthDate        String?
+  livesIn          String?
+  gender           String?
+  nationality      String?
+  height           String?
+  weight           String?
+  zodiacSign       String?
+  eyeColor         String?
+  skinColor        String?
+  married          String?
+  children         String?
+  customFieldLabel String?
+  customFieldValue String?
+
+  emailVisibility        String @default("public")
+  phoneVisibility        String @default("public")
+  companyVisibility      String @default("public")
+  registrationVisibility String @default("public")
+  addressVisibility      String @default("public")
+  postalCodeVisibility   String @default("public")
+  cityVisibility         String @default("public")
+  countryVisibility      String @default("public")
+
+  adConfig Json?
+
+  // Tracking Integrations (creator-dashboard "Integration" panel) — same
+  // idea as Festival's tracking fields above, injected on this creator's
+  // public profile page.
+  ga4MeasurementId     String?
+  metaPixelId          String?
+  googleAdsId          String?
+  customTrackingScript String? @db.Text
+
+  socialLinks    CreatorSocialLink[]
+  education      CreatorEducation[]
+  accreditations CreatorAccreditation[]
+  news           CreatorNews[]
+  attachments    CreatorAttachment[]
+  gallery        CreatorGalleryImage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("creator_profile")
+}
+
+model CreatorSocialLink {
+  id        String         @id @default(cuid())
+  profileId String
+  profile   CreatorProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  platform  String
+  url       String
+
+  @@map("creator_social_link")
+}
+
+model CreatorEducation {
+  id           String         @id @default(cuid())
+  profileId    String
+  profile      CreatorProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  degree       String
+  institution  String
+  year         String?
+  fieldOfStudy String?
+  sortOrder    Int            @default(0)
+
+  @@map("creator_education")
+}
+
+// Recognition section on the public profile (ProfileRecognition.tsx) — a
+// creator's own accreditations/memberships (e.g. "Verified Press — Cannes
+// Film Festival"), distinct from ProjectAccreditation which is per-project.
+model CreatorAccreditation {
+  id           String         @id @default(cuid())
+  profileId    String
+  profile      CreatorProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  organization String
+  title        String
+  date         String?
+  description  String?        @db.Text
+  country      String?
+  sortOrder    Int            @default(0)
+
+  @@map("creator_accreditation")
+}
+
+model CreatorNews {
+  id        String         @id @default(cuid())
+  profileId String
+  profile   CreatorProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title     String
+  source    String?
+  date      String?
+  url       String?
+  imageUrl  String?
+  sortOrder Int            @default(0)
+
+  @@map("creator_news")
+}
+
+model CreatorAttachment {
+  id        String         @id @default(cuid())
+  profileId String
+  profile   CreatorProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title     String
+  fileSize  String?
+  fileType  String?
+  url       String
+  sortOrder Int            @default(0)
+
+  @@map("creator_attachment")
+}
+
+model CreatorGalleryImage {
+  id        String         @id @default(cuid())
+  profileId String
+  profile   CreatorProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  url       String
+  sortOrder Int            @default(0)
+
+  @@map("creator_gallery_image")
+}
+
+// The creator's own "verify me" submission from the Manage Profile / Publish
+// tab — one active request per creator (upsert, like FestivalVenueVerification
+// below). Approval sets CreatorProfile.isVerified.
+model CreatorVerificationRequest {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  idProofUrl      String
+  idProofFilename String?
+
+  pastWorkName               String?
+  pastWorkAttachmentUrl      String?
+  pastWorkAttachmentFilename String?
+
+  // Current form: contact details + up to 5 past-work links. The single
+  // pastWork* fields above are kept for requests submitted before that.
+  contactInfo   String?
+  pastWorkLinks Json    @default("[]")
+
+  status       String    @default("pending")
+  reviewedById String?
+  reviewedAt   DateTime?
+  reviewNote   String?
+
+  submittedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("creator_verification_request")
+}
+
+model OrganizerProfile {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  yourName     String?
+  orgName      String?
+  profileUrl   String? @unique
+  contactEmail String?
+  orgBio       String?
+  phoneNo      String?
+  gender       String?
+  birthdate    String?
+  profileImage String?
+  position     String?
+  role         String?
+
+  // Set once an admin approves an OrganizerVerificationRequest — gates
+  // festival visibility values "public" and "creator" the same way
+  // CreatorProfile.isVerified gates a project's "public" visibility.
+  isVerified Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("organizer_profile")
+}
+
+// The organizer's own identity "verify me" submission — required, independent
+// of any single festival, before ANY festival can go "public" or "creator"
+// visible. One active request per organizer. Approval sets
+// OrganizerProfile.isVerified. Distinct from FestivalVenueVerification
+// (per-festival physical venue proof) and FestivalAccreditationVerification
+// (per-festival accreditation proof) below.
+model OrganizerVerificationRequest {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  idProofUrl      String
+  idProofFilename String?
+
+  pastWorkName               String?
+  pastWorkAttachmentUrl      String?
+  pastWorkAttachmentFilename String?
+
+  // Current form: contact details + up to 5 past-work links. The single
+  // pastWork* fields above are kept for requests submitted before that.
+  contactInfo   String?
+  pastWorkLinks Json    @default("[]")
+
+  status       String    @default("pending")
+  reviewedById String?
+  reviewedAt   DateTime?
+  reviewNote   String?
+
+  // The visibility the organizer was trying to unlock when they submitted this
+  // ("public" | "creator"). On approval their Draft festival is moved to it
+  // (if it passes the publish checks), then this is cleared.
+  requestedVisibility String?
+
+  submittedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("organizer_verification_request")
+}
+
+// The organizer's standing payout preference and the one payout method
+// they currently have saved. Only one method is ever "current" — saving a
+// new method type clears the previous type's fields (see
+// PUT /api/v1/organizer/payout-settings). Distinct from OrganizerProfile
+// (identity, not financial).
+model OrganizerPayoutSettings {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // "monthly" (default — one consolidated payout within 7 days of each
+  // month) | "festival_end" (one payout after that festival's submission
+  // window closes).
+  preference String @default("monthly")
+
+  // "bank" | "paypal" | "upi" | null (nothing saved yet)
+  method String?
+
+  paypalEmail String?
+
+  bankAccountHolder String?
+  bankAccountNumber String?
+  bankIfscSwift     String?
+  bankName          String?
+
+  upiId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("organizer_payout_settings")
+}
+
+// One row per organizer self-service on-demand withdrawal request.
+// feePct/feeAmount snapshot PlatformSetting.onDemandPayoutFeePct at request
+// time so a later admin rate change never rewrites historical requests.
+model OrganizerPayoutRequest {
+  id          String @id @default(cuid())
+  organizerId String
+  organizer   User   @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+
+  amount    Decimal @db.Decimal(10, 2) // requested withdrawal amount, before fee
+  feePct    Decimal @db.Decimal(5, 2)
+  feeAmount Decimal @db.Decimal(10, 2)
+  netAmount Decimal @db.Decimal(10, 2) // amount - feeAmount, what's actually paid out
+
+  // "Processing" | "Approved" | "Paid" | "Rejected" — mirrors the linked
+  // Payout row's status (see Payout.sourceRequestId); kept here too so
+  // existing reads of this table don't need to join.
+  status String @default("Processing")
+
+  payout Payout?
+
+  requestedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([organizerId])
+  @@map("organizer_payout_request")
+}
+
+// A real, admin-executed payout to an organizer — the actual settlement
+// record behind what used to be purely computed/displayed numbers. Claims
+// specific TicketOrder/Submission/Donation rows (via their payoutId) so
+// claimed revenue drops out of future available-balance calculations (see
+// src/lib/server/organizer-transactions.ts) once a payout exists for it.
+// Payouts are admin-executed (no automated bank transfer) — admin reviews
+// the queue, transfers money externally, then marks it Paid with a
+// reference. See src/lib/server/payouts.ts.
+model Payout {
+  id          String @id @default(cuid())
+  organizerId String
+  organizer   User   @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+
+  type        String    // "monthly" | "festival_end" | "on_demand"
+  // Dedupe/period key: "YYYY-MM" for monthly, the festival's id for
+  // festival_end, the source request's id for on_demand.
+  periodLabel String
+  festivalId  String?
+  festival    Festival? @relation(fields: [festivalId], references: [id], onDelete: SetNull)
+
+  grossAmount Decimal @db.Decimal(10, 2) // revenue this payout claims (USD)
+  feePct      Decimal @default(0) @db.Decimal(5, 2) // on-demand fee %; 0 for monthly/festival_end
+  feeAmount   Decimal @default(0) @db.Decimal(10, 2)
+  netAmount   Decimal @db.Decimal(10, 2) // what actually gets transferred
+
+  method              String? // snapshot at approval time: "bank" | "paypal" | "upi"
+  destinationSnapshot Json?   // snapshot of OrganizerPayoutSettings destination fields
+
+  status String @default("Pending") // "Pending" | "Approved" | "Paid" | "Rejected"
+
+  sourceRequestId String?                 @unique
+  sourceRequest   OrganizerPayoutRequest? @relation(fields: [sourceRequestId], references: [id], onDelete: SetNull)
+
+  referenceNote     String? // admin-entered bank UTR / PayPal txn id / note — required to mark Paid
+  approvedAt        DateTime?
+  approvedByAdminId String?
+  paidAt            DateTime?
+  paidByAdminId     String?
+  rejectedAt        DateTime?
+  rejectedReason    String?
+
+  ticketOrders TicketOrder[]
+  submissions  Submission[]
+  donations    Donation[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([organizerId, type, periodLabel])
+  @@index([organizerId, status])
+  @@map("payout")
+}
+
+model PlatformSetting {
+  id String @id @default("singleton")
+
+  systemNotificationsForCreators     Boolean @default(true)
+  systemNotificationsForOrganizers   Boolean @default(true)
+  festivalNotificationsForCreators   Boolean @default(true)
+  festivalNotificationsForOrganizers Boolean @default(true)
+
+  showPartnersSection     Boolean @default(true)
+
+  // Public navbar / homepage "Projects" visibility, plus what the organizer
+  // navbar shows in that slot ("festivals" | "projects").
+  showProjectsNavLink      Boolean @default(false)
+  showProjectsHomeSection  Boolean @default(true)
+  organizerNavProjectsSlot String  @default("festivals")
+  showBrandMarqueeSection Boolean @default(true)
+
+  // Homepage hero stats strip ("12,000+ Global Events" ...). null = the
+  // built-in defaults, all visible. Shape: see src/lib/hero-stats.ts.
+  heroStats Json?
+
+  // How many festivals an organizer may create/start per calendar year, by
+  // plan. "Creating a festival" = the first festival, or an archive-and-reset
+  // that starts a new edition. 0 = unlimited. Admin-editable via
+  // /api/v1/admin/plan-limits; enforced in src/lib/server/festival-limits.ts.
+  festivalsPerYearStandard Int @default(1)
+  festivalsPerYearPro      Int @default(3)
+  festivalsPerYearPremium  Int @default(0)
+
+  // BoxOfficeZone's cut of paid ticket sales, by organizer plan. Standard is
+  // always 0 (Standard organizers can't sell paid tickets at all) so it has
+  // no row here. Admin-editable via the admin Finance panel; resolved per
+  // sale in src/lib/server/ticket-fee.ts, where a per-organizer override
+  // (User.organizerTicketFeePct) takes precedence over these defaults.
+  ticketFeeProPct     Decimal @default(7) @db.Decimal(5, 2)
+  ticketFeePremiumPct Decimal @default(5) @db.Decimal(5, 2)
+
+  // Same idea for paid submission fees — BoxOfficeZone's cut of what a
+  // creator pays to submit, always borne by the organizer. Standard has no
+  // row (Standard hosts can't charge submission fees). See
+  // src/lib/server/submission-fee.ts.
+  submissionFeeProPct     Decimal @default(12) @db.Decimal(5, 2)
+  submissionFeePremiumPct Decimal @default(10) @db.Decimal(5, 2)
+
+  // The optional "Protection" add-on a buyer/submitter can pay for at
+  // checkout, guaranteeing a fuller refund later (100% vs. the standard
+  // partial refund — see NON_PROTECTED_REFUND_RATE in
+  // src/lib/ticket-cancellation.ts) instead of BoxOfficeZone's own cut, so
+  // these are independent of ticketFee*/submissionFee* above. Charged as a
+  // % of the ticket subtotal (TicketOrder.ticketProtection) or the
+  // submission subtotal respectively. Admin-editable via the Finance →
+  // Protection Fees panel; not stored per record — derived from the order's
+  // amount at purchase/read time (same convention as paymentProcessing*
+  // below). See src/lib/server/protection-fee.ts.
+  ticketProtectionPct     Decimal @default(5) @db.Decimal(5, 2)
+  submissionProtectionPct Decimal @default(5) @db.Decimal(5, 2)
+
+  // Refund % paid out on an UNprotected cancellation/withdrawal — i.e. the
+  // requester did not pay for the Protection add-on above. A protected
+  // request always gets 100% back (see getCancellationEligibility and its
+  // Submission equivalent); these rates only ever apply to the non-protected
+  // path, and replace the old hardcoded NON_PROTECTED_REFUND_RATE constant
+  // in src/lib/ticket-cancellation.ts. Admin-editable via the Finance →
+  // Protection Fees panel's "Refund cutoffs" card. The admin can still
+  // override the resolved amount per request (RefundRequest.approvedAmount).
+  ticketNonProtectedRefundPct     Decimal @default(30) @db.Decimal(5, 2)
+  submissionNonProtectedRefundPct Decimal @default(0) @db.Decimal(5, 2)
+
+  // Super Admin-editable refund timing windows, unprotected ticket processing
+  // fee %, and account-deletion recovery grace window. Defaults match the
+  // historical constants in src/lib/ticket-cancellation.ts and
+  // src/lib/server/account-deletion.ts so existing behavior stays unchanged
+  // until a Super Admin explicitly updates them.
+  ticketNonProtectedWindowHours        Int     @default(24)
+  ticketProtectedWindowDaysBeforeEvent Int     @default(7)
+  ticketNonProtectedProcessingFeePct   Decimal @default(5) @db.Decimal(5, 2)
+  accountDeletionGraceDays             Int     @default(7)
+
+  // Which creator plans get Submission Protection included at no charge (their
+  // submissions count as protected without paying the add-on above). Admin-
+  // editable via the Finance → Protection Fees panel's "Plan perks" card.
+  submissionProtectionFreeForPro     Boolean @default(false)
+  submissionProtectionFreeForPremium Boolean @default(true)
+
+  // "Festivals you may like" strip in the cart — Admin → Cart Suggestions.
+  // mode "auto" = the newest open festivals; "manual" = exactly the admin's
+  // picked festivals (cartSuggestedFestivalIds, in display order).
+  cartSuggestionsEnabled     Boolean  @default(true)
+  cartSuggestionsMode        String   @default("auto")
+  cartSuggestionsLimit       Int      @default(4)
+  cartSuggestedFestivalIds   String[]
+
+  // Payment-processor cost BoxOfficeZone passes through to the organizer on
+  // every paid transaction (ticket order / submission), on top of the
+  // BoxOfficeZone fee. `pct` of the gross amount plus a flat charge per
+  // transaction. Admin-editable via the Finance → Payment Processing panel;
+  // surfaced in the organizer's Finance Report. Not stored per record —
+  // it's derived from transaction amounts + counts at read time.
+  paymentProcessingEnabled Boolean @default(true)
+  paymentProcessingPct     Decimal @default(3) @db.Decimal(5, 2)
+  paymentProcessingFlat    Decimal @default(0.30) @db.Decimal(10, 2)
+
+  // Fee charged on an organizer's self-service on-demand payout request —
+  // a fully independent setting from paymentProcessing* above (that's a
+  // per-transaction processor pass-through cost; this is a withdrawal fee,
+  // with its own on/off toggle so disabling one never affects the other).
+  // Admin-editable via its own card on the Finance → Payment Processing
+  // panel; see src/lib/server/on-demand-payout.ts.
+  onDemandPayoutEnabled Boolean @default(true)
+  onDemandPayoutFeePct  Decimal @default(2) @db.Decimal(5, 2)
+
+  // Admin-entered budget for the platform's Bunny Stream library, used as the
+  // capacity denominator in the admin Video & Storage dashboard — Bunny bills
+  // by usage, so there's no plan limit to read from its API. Keeps its
+  // original column name so the configured value carries over.
+  videoStorageCapGB Int? @map("vimeoPlanStorageGB")
+
+  // Per-creator-membership-tier video storage quota (My Projects trailer +
+  // main file, hosted on Bunny) — null means unlimited for that tier.
+  // Admin-editable via the Video & Storage admin panel; enforced in
+  // src/lib/server/creator-storage.ts. Defaults match the advertised tiers:
+  // 5GB Standard (free), 30GB Pro, unlimited Premium.
+  creatorStorageFreeGB    Int? @default(5)
+  creatorStorageProGB     Int? @default(30)
+  creatorStoragePremiumGB Int?
+  // true (default) = deleting a project immediately frees the storage its
+  // video(s) counted toward quota; false = storage used is a cumulative
+  // lifetime total (User.creatorStorageUsedMB) that deleting a project never
+  // reduces. See getCreatorStorageQuota().
+  creatorStorageFreeUpOnDelete Boolean @default(true)
+
+  // The REFERENCE currency the marketing/design services catalogs are
+  // priced in by the admin — a single platform-wide value (these are billed
+  // directly by BoxOfficeZone, not per-festival, so there's no per-organizer
+  // currency to key off of the way ticket pricing has). Bare ISO code, e.g.
+  // "USD"/"INR". Admin-editable via the admin Marketing Catalog panel. The
+  // buyer never actually sees this code directly — every display/charge is
+  // auto-converted from it into the buyer's own detected region currency via
+  // /api/v1/currency/context (see src/lib/server/geo-currency.ts and
+  // computeMarketingTotal), same "detect region, convert" pattern ticket and
+  // submission checkout use for a festival's own currency.
+  marketingCatalogCurrency String @default("USD")
+
+  updatedAt DateTime @updatedAt
+
+  @@map("platform_setting")
+}
+
+model Announcement {
+  id String @id @default(cuid())
+
+  message  String
+  source   String
+  audience String // "all" | "creators" | "organizers"
+  link     String?
+
+  startAt  DateTime
+  endAt    DateTime?
+  disabled Boolean   @default(false)
+
+  createdBy String
+  creator   User   @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("announcement")
+}
+
+model Notification {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  senderId String?
+  sender   User?   @relation("NotificationSender", fields: [senderId], references: [id], onDelete: SetNull)
+
+  source String
+  title  String
+  body   String
+  link   String?
+  read   Boolean @default(false)
+
+  // "creator" | "organizer" | null — which dashboard inbox this belongs to.
+  // A dual-role account's creator and organizer dashboards read the same
+  // Notification table but scope their queries to this so the two inboxes
+  // don't show each other's events; null means "created before this field
+  // existed" and is shown in both, rather than disappearing from either.
+  audience String?
+
+  createdAt DateTime @default(now())
+
+  @@map("notification")
+}
+
+model CreatorFavorite {
+  id String @id @default(cuid())
+
+  creatorId  String
+  creator    User     @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([creatorId, festivalId])
+  @@map("creator_favorite")
+}
+
+// Server-side mirror of the submission cart (src/context/CartContext.tsx,
+// which is the real source of truth, kept in localStorage). This row exists
+// purely so the "Cart Reminders" notification (24h-abandonment email) has
+// something durable to sweep — kept in sync on add/remove/checkout, not
+// used to render the cart itself.
+model SubmissionCartItem {
+  id String @id @default(cuid())
+
+  creatorId String
+  creator   User   @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  festivalId   String
+  festival     Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  festivalName String // snapshot, so the reminder email still reads fine if the festival is later renamed
+
+  projectId    String
+  projectTitle String // snapshot, same reasoning
+
+  addedAt        DateTime  @default(now())
+  lastReminderAt DateTime?
+  reminderCount  Int       @default(0)
+
+  @@unique([creatorId, festivalId, projectId])
+  @@index([lastReminderAt])
+  @@map("submission_cart_item")
+}
+
+model CustomList {
+  id String @id @default(cuid())
+
+  creatorId String
+  creator   User   @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+
+  festivals CustomListFestival[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("custom_list")
+}
+
+model CustomListFestival {
+  id String @id @default(cuid())
+
+  listId     String
+  list       CustomList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  festivalId String
+  festival   Festival   @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@unique([listId, festivalId])
+  @@map("custom_list_festival")
+}
+
+model OrganizerFavorite {
+  id String @id @default(cuid())
+
+  organizerId String
+  organizer   User    @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  projectId   String
+  project     Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([organizerId, projectId])
+  @@map("organizer_favorite")
+}
+
+model OrgCustomList {
+  id String @id @default(cuid())
+
+  organizerId String
+  organizer   User   @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+
+  projects OrgCustomListProject[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("org_custom_list")
+}
+
+model OrgCustomListProject {
+  id String @id @default(cuid())
+
+  listId    String
+  list      OrgCustomList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  projectId String
+  project   Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@unique([listId, projectId])
+  @@map("org_custom_list_project")
+}
+
+model CreatorWebhook {
+  id String @id @default(cuid())
+
+  creatorId String
+  creator   User   @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  name   String
+  url    String
+  events String[] @default([])
+  active Boolean  @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("creator_webhook")
+}
+
+model OrganizerWebhook {
+  id String @id @default(cuid())
+
+  organizerId String
+  organizer   User   @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+
+  name   String
+  url    String
+  events String[] @default([])
+  active Boolean  @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("organizer_webhook")
+}
+
+model OrganizerRole {
+  id          String @id @default(cuid())
+  organizerId String
+  organizer   User   @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+
+  name        String
+  isDefault   Boolean @default(false)
+  permissions Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  teamMembers OrganizerTeamMember[]
+
+  @@unique([organizerId, name])
+  @@map("organizer_role")
+}
+
+model OrganizerTeamMember {
+  id          String        @id @default(cuid())
+  organizerId String
+  organizer   User          @relation("OrganizerTeamMemberOwner", fields: [organizerId], references: [id], onDelete: Cascade)
+  roleId      String
+  role        OrganizerRole @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  // The real platform account this invitee logs in with, once provisioned —
+  // mirrors Judge.userId. Null until provisionTeamMemberLogin() links/creates one.
+  userId String?
+  user   User?   @relation("OrganizerTeamMemberUser", fields: [userId], references: [id], onDelete: SetNull)
+
+  name       String
+  email      String
+  status     String    @default("invited")
+  acceptedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([organizerId, email])
+  @@index([userId])
+  @@map("organizer_team_member")
+}
+
+// Creator-side mirror of OrganizerRole/OrganizerTeamMember: lets a creator
+// invite people (with their own login) to help run their creator dashboard,
+// each restricted by the role's per-area permission matrix.
+model CreatorRole {
+  id        String @id @default(cuid())
+  creatorId String
+  creator   User   @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  name        String
+  isDefault   Boolean @default(false)
+  permissions Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  teamMembers CreatorTeamMember[]
+
+  @@unique([creatorId, name])
+  @@map("creator_role")
+}
+
+model CreatorTeamMember {
+  id        String      @id @default(cuid())
+  creatorId String
+  creator   User        @relation("CreatorTeamMemberOwner", fields: [creatorId], references: [id], onDelete: Cascade)
+  roleId    String
+  role      CreatorRole @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  // The real platform account this invitee logs in with, once provisioned.
+  // Null until provisionCreatorTeamMemberLogin() links/creates one.
+  userId String?
+  user   User?   @relation("CreatorTeamMemberUser", fields: [userId], references: [id], onDelete: SetNull)
+
+  name       String
+  email      String
+  status     String    @default("invited")
+  acceptedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([creatorId, email])
+  @@index([userId])
+  @@map("creator_team_member")
+}
+
+// A record of one broadcast email an organizer sent from Team & Roles' User
+// Email Setup panel — either to every recipient in a group (judges, or an
+// OrganizerRole's team members) or to a single person within it.
+model OrganizerEmailLog {
+  id          String @id @default(cuid())
+  organizerId String
+  organizer   User   @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+
+  // Which broadcast composer this came from — "team" (User Email Setup:
+  // judges/OrganizerRole groups) or "ticket" (Ticket Email Setup's Custom
+  // Email tab: ticket-type groups). Lets each panel filter to its own log
+  // rows from this one shared table instead of every panel growing its own.
+  source String @default("team")
+
+  // "judges"/an OrganizerRole id for source="team", or a TicketType id for
+  // source="ticket" — the referenced row may be deleted later, so this is a
+  // plain string snapshot, not a foreign key.
+  groupKey   String
+  groupLabel String
+
+  subject           String
+  bodyHtml          String   @db.Text
+  toLabel           String
+  recipientCount    Int
+  failedCount       Int      @default(0)
+  projectAssignment String[] @default([])
+
+  createdAt DateTime @default(now())
+
+  @@index([organizerId, source, groupKey])
+  @@map("organizer_email_log")
+}
+
+// Ticket Email Setup's per-status automated templates (Confirmation,
+// Refunded — see OrgTicketSetupPanel.tsx). One row per organizer+status;
+// missing rows fall back to the built-in defaults in
+// src/lib/ticket-email-defaults.ts. Looked up by
+// sendBookingConfirmationEmail/sendTicketRefundConfirmationEmail so a saved,
+// autoSend-enabled template actually overrides the stock transactional
+// email instead of just sitting in the UI.
+model TicketEmailTemplate {
+  id          String @id @default(cuid())
+  organizerId String
+  organizer   User   @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+
+  status   String // "Confirmation" | "Refunded" | "Partially Refunded" | "Cancelled"
+  subject  String
+  bodyHtml String  @db.Text
+  autoSend Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([organizerId, status])
+  @@map("ticket_email_template")
+}
+
+// Festival Email Setup's per-status automated templates for both the
+// "selection" (Selected/Winner/Finalist/etc.) and "submission" (In
+// Consideration/Disqualified/Withdrawn) categories — see
+// OrgFestivalEmailPanel.tsx. Missing rows fall back to the built-in
+// defaults in src/lib/festival-email-defaults.ts. Read by the organizer
+// submissions PATCH route and the festival-result-emails cron sweep to
+// actually fire the autoSend-enabled ones.
+model FestivalEmailTemplate {
+  id          String @id @default(cuid())
+  organizerId String
+  organizer   User   @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+
+  category String // "selection" | "submission"
+  status   String
+  subject  String
+  bodyHtml String  @db.Text
+  autoSend Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([organizerId, category, status])
+  @@map("festival_email_template")
+}
+
+model Review {
+  id String @id @default(cuid())
+
+  submissionId String     @unique
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  creatorId    String
+  creator      User       @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  festivalId   String
+  festival     Festival   @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  overall         Int
+  // Per-criterion star ratings (1-5), keyed by ReviewCriterion.key as it
+  // existed at submission time — e.g. {"quality": 5, "value": 4}. Admin-
+  // managed criteria (see ReviewCriterion) can be renamed/added/removed over
+  // time, so this is JSON rather than fixed columns; a key that no longer
+  // matches an active criterion is simply not rendered.
+  categoryRatings Json @default("{}")
+
+  text       String
+  visibility String @default("public")
+
+  response     String?
+  responseDate DateTime?
+
+  hiddenByOrganizer Boolean @default(false)
+  hiddenByAdmin     Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("review")
+}
+
+// Admin-configurable rating categories shown on every "rate the festival"
+// form and review display, alongside the fixed Review.overall star. Add,
+// rename, reorder, deactivate, or delete any of these — see
+// /api/v1/admin/review-criteria and AdminReviewCriteriaPanel.
+model ReviewCriterion {
+  id        String  @id @default(cuid())
+  key       String  @unique
+  label     String
+  sortOrder Int     @default(0)
+  active    Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("review_criterion")
+}
+
+model DownloadRequest {
+  id String @id @default(cuid())
+
+  submissionId String     @unique
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  creatorId    String
+  creator      User       @relation("DownloadRequestCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  organizerId  String
+  organizer    User       @relation("DownloadRequestOrganizer", fields: [organizerId], references: [id], onDelete: Cascade)
+
+  status      String    @default("Pending")
+  requestedAt DateTime  @default(now())
+  respondedAt DateTime?
+  // When the organizer last opened Download Approvals after the creator's
+  // response (approve / deny / revoke). Null = a response they haven't seen,
+  // which is what the sidebar badge counts. Reset on every creator response.
+  organizerSeenAt DateTime?
+
+  @@map("download_request")
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime
+  updatedAt DateTime
+  // Set only on a superadmin-issued impersonation session (see
+  // src/lib/auth-impersonation-plugin.ts) — holds the impersonating admin's
+  // user id so /impersonate/stop can restore their own session.
+  impersonatedBy String?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  userId                String
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime
+  updatedAt             DateTime
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
+
+  @@map("verification")
+}
+
+model TwoFactor {
+  id                      String    @id
+  secret                  String
+  backupCodes             String
+  userId                  String
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime?
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([secret])
+  @@index([userId])
+  @@map("two_factor")
+}
+
+// ── Core festival ops ──────────────────────────────────────────────
+
+model Project {
+  id              String  @id @default(cuid())
+  slug            String  @unique
+  // Mirrors Festival.slugChangedOnce — the first slug change is free and
+  // instant; every change after that files a ProjectSlugChangeRequest
+  // instead (see src/lib/server/url-change-requests.ts).
+  slugChangedOnce Boolean @default(false)
+  title           String
+  category        String?
+  runtime         String?
+  coverImage      String?
+  creatorId       String
+  creator         User    @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  projectType          String?
+  completionYear       String?
+  categories           String[]
+  genres               String[]
+  profileRoles         String[]
+  country              String?
+  language             String?
+  city                 String?
+  synopsis             String?
+  titleOriginal        String?
+  hasOriginalTitle     Boolean  @default(false)
+  showOriginalTitle    Boolean  @default(true)
+  synopsisOriginal     String?
+  hasOriginalSynopsis  Boolean  @default(false)
+  showOriginalSynopsis Boolean  @default(true)
+  projectWebsite       String?
+  bannerImage          String?
+  trailerUrl           String?
+  mainProjectUrl       String?
+  // Byte sizes of the Bunny-hosted trailer / main file, in MB. Populated on
+  // upload and lazily backfilled from the Bunny API by the admin Video &
+  // Storage overview — null means "not measured yet" (or an external,
+  // non-Bunny URL). Only used for storage accounting, never enforcement.
+  trailerSizeMB        Float?
+  mainFileSizeMB       Float?
+
+  visibility         String  @default("draft")
+  filePrivacy        String  @default("public")
+  filePassword       String?
+  downloadPermission String  @default("request")
+
+  // Admin-only kill switch, independent of the creator's own visibility
+  // choice — a suspended project is hidden regardless of `visibility`.
+  suspended     Boolean @default(false)
+  suspendReason String?
+
+  credits        ProjectCredit[]
+  specs          ProjectSpec[]
+  awards         ProjectAward[]
+  gallery        ProjectGallery[]
+  attachments    ProjectAttachment[]
+  news           ProjectNews[]
+  accreditations ProjectAccreditation[]
+  socialLinks    ProjectSocialLink[]
+
+  submissions Submission[]
+  invites     FestivalInvite[]
+
+  favoritedByOrganizers OrganizerFavorite[]
+  orgCustomListEntries  OrgCustomListProject[]
+
+  featured          FeaturedProject?
+  homeSlots         HomeSlot[]
+  sponsorshipSlots  SponsorshipSlot[]
+  dashboardBanners  DashboardBanner[]
+  slugChangeRequest ProjectSlugChangeRequest?
+  marketingBookings MarketingBooking[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("project")
+}
+
+// Admin-curated "Featured Project" spotlight shown on the ORGANIZER
+// dashboard — capped at 6 by the admin API, optionally time-boxed.
+model FeaturedProject {
+  id        String    @id @default(cuid())
+  projectId String    @unique
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  startAt   DateTime?
+  endAt     DateTime?
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+
+  @@map("featured_project")
+}
+
+model Festival {
+  id              String  @id @default(cuid())
+  slug            String  @unique
+  slugChangedOnce Boolean @default(false)
+  name            String
+
+  // Ticket sales page URL (boxofficezone.com/tickets/<slug>) — auto-filled
+  // from the festival name the first time it's needed (see
+  // ensureTicketUrlSlug in src/lib/server/url-change-requests.ts), then
+  // follows the same "first change free, then admin approval" rule as
+  // slugChangedOnce above via FestivalTicketUrlChangeRequest.
+  ticketUrlSlug        String? @unique
+  ticketUrlChangedOnce Boolean @default(false)
+
+  description             String?
+  shortDescription        String?
+  promoVideo              String?
+  setupRevision           Int @default(0)
+  location                String?
+  language                String?
+  timezone                String?
+  isOnline                Boolean  @default(false)
+  eventMode               String   @default("physical")
+  eventTypes              String[]
+  // Organizer's acknowledgement that an online-mode festival has no physical
+  // venue — must persist across saves so the Virtual Screening Setup section
+  // (gated on this flag in the dashboard) doesn't silently collapse on reload.
+  onlineAgreementAccepted Boolean  @default(false)
+
+  badge               String    @default("NEW")
+  // When false (default), `badge` is ignored for display and recomputed from
+  // openDate/submissionCloseDate (see computeAutoBadge). When true, the admin
+  // has manually set `badge` and it's used as-is until they clear the override.
+  badgeIsManual       Boolean   @default(false)
+  // Legacy standalone flags — the "SPONSORED" ribbon on individual festival
+  // cards and the old admin toggle in AdminFestivalsPanel. Independent of
+  // the SponsorshipSlot-driven admin subcategories below.
+  isSponsored         Boolean   @default(false)
+  isVerified          Boolean   @default(false)
+  isAccredited        Boolean   @default(false)
+  membership          String    @default("free")
+  // Set alongside `membership` whenever the admin grants Pro/Premium with a
+  // temporary duration (see AdminFestivalsPanel/AdminFestivalDetail's
+  // membership editor) — null means permanent (no expiry, or still "free").
+  // The daily membership-reminder sweep (src/lib/server/membership-*) reverts
+  // `membership` back to "free" once this passes, same convention as
+  // MembershipSubscription.expiresAt for creator/organizer account plans.
+  membershipExpiresAt DateTime?
+  yearsRunning        Int       @default(0)
+
+  openDate            DateTime?
+  submissionCloseDate DateTime?
+  notificationDate    DateTime?
+  resultPublishDate   DateTime?
+  eventStartDate      DateTime?
+  eventEndDate        DateTime?
+  fromTime            String?
+  toTime              String?
+  // Once a festival has been approved/live at least once, its Dates &
+  // Deadlines section (submission open, per-round deadlines, notification,
+  // event dates, result date) can only be pushed later, and only twice —
+  // see the PUT handler in /api/v1/organizer/festivals/mine. Past that, the
+  // organizer has to open a support ticket for an admin to change it.
+  dateChangesUsed     Int       @default(0)
+  // Festival Email Setup's "when should entrants be notified" choice for
+  // Selection-status emails: "on-date" holds every autoSend-eligible
+  // selection email until resultPublishDate (batched, see the
+  // festival-result-emails cron sweep), "immediately" sends as each
+  // submission's selectionStatus is changed. Submission-status emails
+  // (In Consideration/Disqualified) always send immediately regardless of
+  // this setting — it only gates final-result announcements.
+  resultNotifyMode    String    @default("on-date")
+  // Same lock as dateChangesUsed above, but for event-date timings
+  // (FestivalEventDate.timingFrom/timingTo) — tracked separately so using
+  // up the date quota doesn't also use up the time quota, or vice versa.
+  timeChangesUsed     Int       @default(0)
+
+  // Cumulative online-screening upload volume against the organizer's
+  // streaming plan — only ever increases. Deleting a screening video (and
+  // its Bunny asset) does not free this back up, since the plan is billed
+  // on total upload volume, not what's currently kept.
+  screeningStorageUsedMB Float @default(0)
+
+  // How this festival delivers its online screenings: BoxOfficeZone's own
+  // built-in player (gated by the organizer's OrganizerStreamingPlan below)
+  // or a link to an external paid streaming platform the organizer already
+  // has (Vimeo Pro, Eventive, Shift72, etc.).
+  streamingPlatform   String @default("builtin") // "builtin" | "external"
+  // One or more external-platform links, each optionally scoped to specific
+  // screening date(s) — e.g. a different Vimeo Pro link per day of a
+  // multi-day online festival. `dateIndexes` are positions into this same
+  // festival's `eventDates` array (same convention as
+  // FestivalVenue.assignedDates, just inlined as plain JSON instead of a
+  // relational table since this has no id of its own to join against).
+  // An empty `dateIndexes` means "applies to every screening date" — also
+  // the shape a legacy single externalStreamUrl was migrated into.
+  // Array of { url: string; dateIndexes: number[] }.
+  externalStreamLinks Json   @default("[]")
+
+  hasTickets            Boolean @default(false)
+  creatorCouponCode     String?
+  creatorCouponDiscount String?
+  buyerCouponCode       String?
+  buyerCouponDiscount   String?
+
+  ticketReminder1WeekEnabled     Boolean @default(true)
+  ticketReminder1DayEnabled      Boolean @default(true)
+  ticketPostEventThankYouEnabled Boolean @default(false)
+
+  awardsDescription String?
+  rulesDescription  String?
+
+  // "Event Prospective" — headline reach/scale figures the organizer enters in
+  // Manage Festival, shown as a stat strip on the public festival page. Free
+  // text (e.g. "5,000", "1.2k+") so organizers can format them however they like.
+  prospectiveAttendance       String?
+  prospectiveSubmissions      String?
+  prospectiveProjectsSelected String?
+  prospectiveAwardsPresented  String?
+  prospectivePrizeAmount      String?
+  prospectiveVenues           String?
+
+  // Organizer-editable heading for the public "Files & Attachments" list
+  // (e.g. "Festival Catalog", "Press Kit"). Null falls back to a localized default.
+  attachmentsLabel String?
+
+  coverImage        String?
+  logo              String?
+  tags              String[]
+  // The festival's selected Categories (Manage Festival -> Settings -> "Select Category"); Genres are `tags`.
+  eventCategories   String[]  @default([])
+
+  // Saved state of the organizer's creative tools (Laurel Creator, Poster &
+  // Ad Creator, Certificate Creator) — typography, colors, backgrounds,
+  // copy, ... — restored the next time they reopen the panel instead of
+  // resetting to defaults.
+  laurelConfig      Json?
+  adConfig          Json?
+  certificateConfig Json?
+  certificateRules  CertificateRule[]
+
+  phone   String?
+  email   String?
+  address String?
+  website String?
+
+  companyName               String?
+  companyRegistrationNumber String?
+
+  // Who can see each contact field on the public festival page: "public"
+  // (everyone), "creator" (signed-in users only) or "private" (hidden). Set by
+  // the organizer in Contact; the registration number defaults to private.
+  phoneVisibility        String @default("public")
+  emailVisibility        String @default("public")
+  websiteVisibility      String @default("public")
+  addressVisibility      String @default("public")
+  companyVisibility      String @default("public")
+  registrationVisibility String @default("private")
+
+  // Tracking Integrations (organizer-dashboard "Integration" panel) — script
+  // IDs/snippets injected on this festival's public page so the organizer
+  // can measure their own marketing conversions. Null/empty = not connected.
+  ga4MeasurementId     String?
+  metaPixelId          String?
+  googleAdsId          String?
+  customTrackingScript String? @db.Text
+
+  organizerId String
+  organizer   User   @relation("OrganizedFestivals", fields: [organizerId], references: [id], onDelete: Cascade)
+
+  visibility               String  @default("draft")
+  // First time THIS edition went live to an audience - visibility set to
+  // public, unlisted or creator. Draft and private saves leave it null, so a
+  // festival that is only ever drafted never spends a plan slot. Set once and
+  // never cleared by a later visibility change (dropping back to draft does
+  // not refund the slot); archive-and-reset clears it after copying it onto
+  // the FestivalArchive row. Drives the per-year cap in
+  // src/lib/server/festival-limits.ts.
+  publishedAt              DateTime?
+  acceptSubmissions        Boolean @default(true)
+  allowMultipleSubmissions Boolean @default(true)
+  requireScreenerLink      Boolean @default(false)
+  autoConfirm              Boolean @default(true)
+  publicResults            Boolean @default(false)
+  showEntryFees            Boolean @default(true)
+  dcpRequired              Boolean @default(false)
+  acceptDonation           Boolean @default(false)
+  trackingPrefix           String?
+  // Optional text appended after the number, e.g. "-26" -> "NFF1000-26".
+  trackingSuffix           String?
+  trackingStartNumber      Int?    @default(1)
+  // The next tracking sequence number this festival hands out. Bumped
+  // atomically per submission (see src/lib/server/submission-tracking.ts);
+  // null until the first submission seeds it from `trackingStartNumber`.
+  trackingNextNumber       Int?
+  currency                 String  @default("USD ($)")
+  isOnHome                 Boolean @default(false)
+  isOnSponsoredGrid        Boolean @default(false)
+
+  approvalStatus  String   @default("pending")
+  suspended       Boolean  @default(false)
+  rejectionReason String?
+  commissionRate  Decimal? @db.Decimal(5, 2)
+
+  categories                FestivalCategory[]
+  deadlines                 FestivalDeadline[]
+  eventDates                FestivalEventDate[]
+  venues                    FestivalVenue[]
+  venueVerification         FestivalVenueVerification?
+  accreditationVerification FestivalAccreditationVerification?
+  slugChangeRequest         FestivalSlugChangeRequest?
+  ticketUrlChangeRequest    FestivalTicketUrlChangeRequest?
+  organizers                FestivalOrganizer[]
+  rules                     FestivalRule[]
+  awards                    FestivalAward[]
+  attachments               FestivalAttachment[]
+  programs                  FestivalProgram[]
+  gallery                   FestivalGallery[]
+  sponsors                  FestivalSponsor[]
+  news                      FestivalNews[]
+  socialLinks               FestivalSocialLink[]
+  results                   FestivalResult[]
+  accreditations            FestivalAccreditation[]
+  judges                    Judge[]
+  judgingForms              JudgingForm[]
+  submissionForm            SubmissionForm?
+  submissions               Submission[]
+  creatorEarnings           CreatorEarning[]
+  invites                   FestivalInvite[]
+  marketingBookings         MarketingBooking[]
+  ticketTypes               TicketType[]
+  ticketOrders              TicketOrder[]
+  discountCodes             DiscountCode[]
+  donations                 Donation[]
+  payouts                   Payout[]
+  submissionCartItems       SubmissionCartItem[]
+  favoritedBy               CreatorFavorite[]
+  customListEntries         CustomListFestival[]
+  reviews                   Review[]
+  screeningPlaylists        ScreeningPlaylist[]
+  votes                     Vote[]
+  featured                  FeaturedFestival?
+  homeSlots                 HomeSlot[]
+  homeSpotlights            HomeSpotlight[]
+  sponsorshipSlots          SponsorshipSlot[]
+  dashboardBanners          DashboardBanner[]
+  archives                  FestivalArchive[]
+
+  // Audience voting window — projects are only votable on by ticket
+  // holders between these two moments (both set by the organizer).
+  votingStartAt DateTime?
+  votingEndAt   DateTime?
+  showVoting    Boolean   @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([approvalStatus, createdAt])
+  @@index([organizerId, publishedAt])
+  @@map("festival")
+}
+
+// Owner-only working copy. Never part of a festival query or public mapper.
+model FestivalSetupDraft {
+  organizerId String @id
+  owner       User @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  revision    String @default(uuid())
+  festivalId  String?
+  baseVersion Int
+  step        String
+  fields      Json
+  updatedAt   DateTime @updatedAt
+
+  @@map("festival_setup_draft")
+}
+
+// A snapshot of one past festival "edition" — created by the organizer's
+// "Start New Festival" action (see src/lib/server/festival-reset.ts). The
+// live Festival row is reused across editions (name/slug/config carry
+// forward as a template); this record is what's left of the *operational*
+// data (submissions, tickets, judges, donations, screening, results) after
+// it's exported to a downloadable zip and deleted. Lifetime analytics sum
+// these rows plus the current festival's live numbers.
+model FestivalArchive {
+  id          String   @id @default(cuid())
+  festivalId  String
+  festival    Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  organizerId String
+  organizer   User     @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+
+  name         String
+  slug         String
+  editionLabel String?
+
+  totalSubmissions       Int     @default(0)
+  totalSelected          Int     @default(0)
+  totalSubmissionRevenue Decimal @default(0) @db.Decimal(12, 2)
+  totalTicketOrders      Int     @default(0)
+  totalTicketsSold       Int     @default(0)
+  totalTicketRevenue     Decimal @default(0) @db.Decimal(12, 2)
+  totalDonationCount     Int     @default(0)
+  totalDonationAmount    Decimal @default(0) @db.Decimal(12, 2)
+  totalJudges            Int     @default(0)
+  totalReviews           Int     @default(0)
+  totalFavorites         Int     @default(0)
+  totalScreeningVideos   Int     @default(0)
+  currency               String  @default("USD")
+
+  // Key used to locate the zip through src/lib/server/festival-backup-storage.ts.
+  backupFilename  String
+  backupSizeBytes Int    @default(0)
+
+  // Carried over from Festival.publishedAt when the edition was archived -
+  // null for an edition that was never published. The per-year festival cap
+  // counts archived editions by this, not by archivedAt, so an edition
+  // published in December and archived in January counts against the year it
+  // actually went live.
+  publishedAt       DateTime?
+  festivalStartedAt DateTime?
+  festivalEndedAt   DateTime?
+  archivedAt        DateTime  @default(now())
+
+  @@index([organizerId])
+  @@index([organizerId, publishedAt])
+  @@map("festival_archive")
+}
+
+// Admin-curated "Feature Festival" spotlight shown on the CREATOR
+// dashboard — capped at 6 by the admin API, optionally time-boxed.
+model FeaturedFestival {
+  id         String    @id @default(cuid())
+  festivalId String    @unique
+  festival   Festival  @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  startAt    DateTime?
+  endAt      DateTime?
+  sortOrder  Int       @default(0)
+  createdAt  DateTime  @default(now())
+
+  @@map("featured_festival")
+}
+
+// Admin-curated placement in one of the public homepage's simple ordered
+// lists — the Hero floating cards, the "Just Opened"/"Coming Soon"
+// showcase, the bottom logo gallery, or the "Explore standout Creator
+// submissions" grid. Each row references either a festival or a project,
+// never both; `slot` says which homepage list it belongs to, and per-slot
+// caps are enforced by the admin API, not the schema.
+model HomeSlotCapacity {
+  slot     String @id
+  capacity Int
+
+  @@map("home_slot_capacity")
+}
+
+model HomeSlot {
+  id   String @id @default(cuid())
+  slot String // "hero" | "showcase-new" | "showcase-upcoming" | "gallery" | "projects"
+
+  festivalId String?
+  festival   Festival? @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  projectId  String?
+  project    Project?  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  sortOrder Int @default(0)
+
+  // Optional visibility window — outside [startAt, endAt] the row is
+  // excluded from the public list entirely, letting the admin queue up a
+  // replacement that takes over automatically once the current one expires.
+  startAt DateTime?
+  endAt   DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@unique([slot, festivalId])
+  @@unique([slot, projectId])
+  @@map("home_slot")
+}
+
+// Admin-curated "Festival Spotlight" on the homepage — one festival at a
+// time, shown with either a video or a photo. Only one row should have
+// isActive true at once (enforced by the admin API); keeping older rows
+// around lets the admin prep the next spotlight ahead of time.
+model HomeSpotlight {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  mediaType           String  @default("photo") // "video" | "photo"
+  videoUrl            String? @db.Text // may hold a base64 data URL when uploaded rather than linked
+  photoUrl            String? @db.Text
+  descriptionOverride String? @db.Text
+
+  // Admin-added badge labels shown alongside the real membership/
+  // accreditation badges (e.g. "Oscar Qualifying") — freeform since there's
+  // no matching DB field for festival-circuit distinctions like this.
+  badges String[] @default([])
+
+  isActive Boolean @default(true)
+
+  // Optional visibility window, same semantics as HomeSlot — lets the admin
+  // queue up the next spotlight to auto-replace this one on a given date.
+  startAt DateTime?
+  endAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("home_spotlight")
+}
+
+// Admin-managed placements for projects/festivals across the four
+// /projects and /festivals page sponsorship subcategories: "sponsor" (top
+// logo-grid strip, many allowed), "spotlight" (sidebar hero card, one at a
+// time), "featured" (sidebar secondary tiles, up to two), "banner" (inline
+// promo card, one at a time). A null startAt/endAt pair means permanent —
+// otherwise the slot only shows within that window, same convention as
+// HomeSlot/HomeSpotlight.
+model SponsorshipSlot {
+  id String @id @default(cuid())
+
+  entityType String // "project" | "festival"
+  slot       String // "sponsor" | "spotlight" | "featured" | "banner"
+
+  projectId  String?
+  project    Project?  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  festivalId String?
+  festival   Festival? @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  sortOrder Int @default(0)
+
+  startAt DateTime?
+  endAt   DateTime?
+
+  // Optional custom banner image (URL or an uploaded data: URI) — only used
+  // by the "banner" subcategory; other slots always use the linked
+  // project/festival's own image.
+  imageOverride String? @db.Text
+
+  createdAt DateTime @default(now())
+
+  @@index([entityType, slot])
+  @@map("sponsorship_slot")
+}
+
+// Admin-curated promotional carousel banner shown on the CREATOR dashboard
+// home tab or the ORGANIZER dashboard home tab (`dashboard` picks which one —
+// entirely separate from each other and from the SponsorshipSlot "banner"
+// subcategory above, which is a different placement on the public
+// /projects and /festivals pages). Admin picks one existing project or
+// festival to link to and pull a fallback image from, then can override
+// every piece of display text and the background image independently.
+model DashboardBanner {
+  id        String @id @default(cuid())
+  dashboard String // "creator" | "organizer"
+
+  entityType String // "project" | "festival"
+  projectId  String?
+  project    Project?  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  festivalId String?
+  festival   Festival? @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  // Falls back to a rotating gradient (matching the carousel's existing look)
+  // when unset, same convention as SponsorshipSlot.imageOverride.
+  imageOverride String? @db.Text
+
+  badgeText     String  @default("Featured Promotion")
+  title         String
+  subtitle      String?
+  // Two-part meta line, e.g. "Deadline: Sep 30, 2026" + "BOZ Pro Priority
+  // Screening & Review", or "By: Arka Roy" + "Feature Film" — either half is
+  // optional and simply omitted from the rendered line if blank.
+  metaText      String?
+  metaHighlight String?
+  // Blank ctaText = no button on the banner. Blank ctaUrl = the button links
+  // to the linked project/festival page; otherwise a site path ("/tickets")
+  // or a full http(s) URL.
+  ctaText       String  @default("Learn More")
+  ctaUrl        String? @db.Text
+
+  sortOrder Int @default(0)
+
+  startAt DateTime?
+  endAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([dashboard])
+  @@map("dashboard_banner")
+}
+
+model FestivalCategory {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  name                 String
+  description          String?
+  deadlineIds          String[] @default([])
+  standardFee          String?
+  premiumFee           String?
+  proFee               String?
+  studentFee           String?
+  completionDate       String?
+  projectOriginCountry String?
+  projectOriginCity    String?
+  projectOriginState   String?
+  studentOnly          Boolean  @default(false)
+  password             String?
+  runtimeType          String?
+  runtimeValue         String?
+  runtimeMax           String?
+  projectTypes         String[]
+  sortOrder            Int      @default(0)
+
+  submissions   Submission[]
+  deadlinePrices CategoryDeadlinePrice[]
+
+  @@map("festival_category")
+}
+
+model FestivalDeadline {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  title     String
+  date      DateTime?
+  sortOrder Int       @default(0)
+
+  categoryPrices CategoryDeadlinePrice[]
+
+  @@map("festival_deadline")
+}
+
+// Per-(category, deadline) fee overrides. A row is optional: when a deadline
+// has no row for a category, the category's own standard/premium/pro/studentFee
+// is used as the fallback price for that deadline.
+model CategoryDeadlinePrice {
+  id String @id @default(cuid())
+
+  categoryId String
+  category   FestivalCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  deadlineId String
+  deadline   FestivalDeadline @relation(fields: [deadlineId], references: [id], onDelete: Cascade)
+
+  standardFee String?
+  premiumFee  String?
+  proFee      String?
+  studentFee  String?
+
+  @@unique([categoryId, deadlineId])
+  @@map("category_deadline_price")
+}
+
+model FestivalEventDate {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  // Optional session name, e.g. "Opening Ceremony" / "Main Screenings" /
+  // "Closing Gala" — same idea as FestivalDeadline.title, just for an event
+  // date instead of a submission deadline.
+  title      String?
+  date       DateTime?
+  endDate    DateTime?
+  timingFrom String?
+  timingTo   String?
+  // Per-session time zone (e.g. "IST", "EST"). Null = fall back to
+  // Festival.timezone, which mirrors the first session's zone.
+  timezone   String?
+  sortOrder  Int       @default(0)
+
+  screeningPlaylistSchedules ScreeningPlaylistSchedule[]
+
+  @@map("festival_event_date")
+}
+
+model FestivalVenue {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  name          String
+  address       String?
+  mapUrl        String?
+  city          String?
+  region        String?
+  country       String?
+  postalCode    String?
+  capacity      Int?
+  assignedDates String[]
+  sortOrder     Int      @default(0)
+
+  ticketVenueDates TicketVenueDate[]
+  ticketOrders     TicketOrder[]
+
+  @@map("festival_venue")
+}
+
+model FestivalVenueVerification {
+  id         String   @id @default(cuid())
+  festivalId String   @unique
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  // venueNameAddress / pastEventHistory / websiteOrSocial are legacy (no
+  // longer asked on the form); new submissions leave them empty.
+  venueNameAddress String
+  contactInfo      String
+  pastEventHistory String?
+  websiteOrSocial  String?
+
+  // "physical" — proofDocs holds the proof of venue.
+  // "online"   — streamingPlatform + platformLinks are the proof instead.
+  eventMode         String  @default("physical")
+  streamingPlatform String?
+  platformLinks     Json    @default("[]")
+
+  proofDocs     Json @default("[]")
+  pastEventDocs Json @default("[]")
+  websiteLinks  Json @default("[]")
+
+  status       String    @default("pending")
+  reviewedById String?
+  reviewedAt   DateTime?
+  reviewNote   String?
+
+  submittedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("festival_venue_verification")
+}
+
+model FestivalOrganizer {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  name        String
+  designation String?
+  image       String?
+  sortOrder   Int     @default(0)
+
+  @@map("festival_organizer_staff")
+}
+
+model FestivalRule {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String?
+  sortOrder   Int     @default(0)
+
+  @@map("festival_rule")
+}
+
+model FestivalAward {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String?
+  icon        String?
+  sortOrder   Int     @default(0)
+
+  @@map("festival_award")
+}
+
+model FestivalAttachment {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  title     String
+  url       String
+  type      String @default("link")
+  sortOrder Int    @default(0)
+
+  @@map("festival_attachment")
+}
+
+model FestivalProgram {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  name      String
+  fileName  String?
+  fileUrl   String?
+  sortOrder Int     @default(0)
+
+  @@map("festival_program")
+}
+
+model FestivalGallery {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  url       String
+  sortOrder Int    @default(0)
+  // Picked by the organizer to show first on the public festival page (up to
+  // 4). When none are picked the first 4 images are shown.
+  isFeatured Boolean @default(false)
+
+  @@map("festival_gallery")
+}
+
+model FestivalSponsor {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  title     String?
+  logo      String
+  sortOrder Int     @default(0)
+
+  @@map("festival_sponsor")
+}
+
+model FestivalNews {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  newsName      String
+  publisherName String?
+  thumbnailUrl  String?
+  newsUrl       String?
+  sortOrder     Int     @default(0)
+
+  @@map("festival_news")
+}
+
+model FestivalSocialLink {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  platform String
+  url      String
+
+  @@map("festival_social_link")
+}
+
+model FestivalResult {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  edition     String
+  title       String
+  description String?
+  image       String?
+  selections  Int       @default(0)
+  awards      Int       @default(0)
+  downloadUrl String?
+  status      String    @default("Draft")
+  publishedAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@map("festival_result")
+}
+
+model FestivalAccreditation {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  type      String
+  title     String?
+  subtitle  String?
+  logo      String?
+  sortOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+
+  @@map("festival_accreditation")
+}
+
+// Review record for the organizer's "Event Accreditation" submission — the
+// selected accreditation type ids plus proof-of-past-work entries. Approval
+// sets Festival.isAccredited. One active request per festival (upsert), same
+// pattern as FestivalVenueVerification above.
+model FestivalAccreditationVerification {
+  id         String   @id @default(cuid())
+  festivalId String   @unique
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  accreditationTypes String[]
+
+  status       String    @default("pending")
+  reviewedById String?
+  reviewedAt   DateTime?
+  reviewNote   String?
+
+  submittedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  proofs FestivalAccreditationProof[]
+
+  @@map("festival_accreditation_verification")
+}
+
+model FestivalAccreditationProof {
+  id             String                            @id @default(cuid())
+  verificationId String
+  verification   FestivalAccreditationVerification @relation(fields: [verificationId], references: [id], onDelete: Cascade)
+
+  name             String
+  documentUrl      String?
+  documentFilename String?
+  sortOrder        Int     @default(0)
+
+  @@map("festival_accreditation_proof")
+}
+
+// ── URL change requests ─────────────────────────────────────────────
+// One per entity per kind (festival slug, creator username, project slug) —
+// same "single row, upserted, admin reviews pending/approved/rejected"
+// convention as the verification models above. The first change to any of
+// these three is free and applied immediately (see the *ChangedOnce flags on
+// Festival/CreatorProfile/Project); every change after that files one of
+// these instead of touching the live value directly. Handled centrally by
+// src/lib/server/url-change-requests.ts.
+
+model FestivalSlugChangeRequest {
+  id         String   @id @default(cuid())
+  festivalId String   @unique
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  currentValue   String
+  requestedValue String
+
+  status       String    @default("pending") // pending | approved | rejected
+  reviewedById String?
+  reviewedAt   DateTime?
+  reviewNote   String?
+
+  submittedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("festival_slug_change_request")
+}
+
+model FestivalTicketUrlChangeRequest {
+  id         String   @id @default(cuid())
+  festivalId String   @unique
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  currentValue   String
+  requestedValue String
+
+  status       String    @default("pending") // pending | approved | rejected
+  reviewedById String?
+  reviewedAt   DateTime?
+  reviewNote   String?
+
+  submittedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("festival_ticket_url_change_request")
+}
+
+model CreatorUsernameChangeRequest {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  currentValue   String
+  requestedValue String
+
+  status       String    @default("pending")
+  reviewedById String?
+  reviewedAt   DateTime?
+  reviewNote   String?
+
+  submittedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("creator_username_change_request")
+}
+
+model ProjectSlugChangeRequest {
+  id        String  @id @default(cuid())
+  projectId String  @unique
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  currentValue   String
+  requestedValue String
+
+  status       String    @default("pending")
+  reviewedById String?
+  reviewedAt   DateTime?
+  reviewNote   String?
+
+  submittedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("project_slug_change_request")
+}
+
+model Judge {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?    @relation("JudgeUser", fields: [userId], references: [id], onDelete: SetNull)
+
+  name           String
+  email          String
+  specialization String    @default("General")
+  bio            String?
+  profileImage   String?
+  isActive       Boolean   @default(true)
+  invitedAt      DateTime  @default(now())
+  acceptedAt     DateTime?
+
+  // Granular action permissions, set at invite time (presets or custom) and
+  // editable afterward. See src/lib/judge-permissions.ts.
+  canChangeSelectionStatus  Boolean @default(false)
+  canChangeSubmissionStatus Boolean @default(false)
+  canAddNotes               Boolean @default(true)
+  canDownloadProject        Boolean @default(false)
+  canViewProject            Boolean @default(true)
+  permissionPreset          String  @default("Standard Reviewer")
+
+  submissions Submission[]
+
+  @@index([userId])
+  @@map("judge")
+}
+
+// One row per (festival, project type) — the judge-facing scoring form for
+// submissions of that project type. isDefaultVariant marks the row used as a
+// fallback for project types with no dedicated variant configured.
+model JudgingForm {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  projectType      String
+  isDefaultVariant Boolean @default(false)
+
+  mode               String   @default("default") // "default" | "custom"
+  criteria           String[] @default([])
+  showComments       Boolean  @default(true)
+  showRecommendation Boolean  @default(true)
+  customQuestions    Json     @default("[]")
+
+  updatedAt DateTime @updatedAt
+
+  @@unique([festivalId, projectType])
+  @@map("judging_form")
+}
+
+// A separate, creator-facing form from JudgingForm above — the organizer's
+// own extra questions about the SUBMISSION itself (e.g. "which school is
+// this for"), answered by the creator at submission time, not the judge's
+// scoring-time questions about the project. Deliberately its own model/JSON
+// column (Submission.submissionFormAnswers below) so the two systems never
+// share storage or collide.
+model SubmissionForm {
+  id         String   @id @default(cuid())
+  festivalId String   @unique
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  customQuestions Json @default("[]")
+
+  updatedAt DateTime @updatedAt
+
+  @@map("submission_form")
+}
+
+model Submission {
+  id String @id @default(cuid())
+
+  projectId  String
+  project    Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  festivalId String
+  festival   Festival         @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  categoryId String
+  category   FestivalCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  creatorId   String
+  creator     User   @relation("SubmissionCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  organizerId String
+  organizer   User   @relation("SubmissionOrganizer", fields: [organizerId], references: [id], onDelete: Cascade)
+
+  judgeId String?
+  judge   Judge?  @relation(fields: [judgeId], references: [id], onDelete: SetNull)
+
+  score          Int?
+  judgeFeedback  String?   @db.Text
+  criteriaScores Json?
+  recommendation String?
+  // The JUDGE's answers to JudgingForm.customQuestions, filled in while
+  // scoring this submission — see src/lib/judging-form-defaults.ts. Not to
+  // be confused with submissionFormAnswers below, which is the CREATOR's
+  // own answers, filled in at submit time.
+  customAnswers  Json?
+  scoredAt       DateTime?
+
+  invitationId String?
+  invitation   FestivalInvite? @relation(fields: [invitationId], references: [id], onDelete: SetNull)
+
+  // `trackingNumber` is the internal, globally-sequential row counter.
+  // `trackingCode` is what everyone actually sees: the festival's own
+  // tracking sequence — its prefix plus a per-festival number starting at
+  // `Festival.trackingStartNumber` (e.g. "NFF1000") — allocated once at
+  // submit time so it never shifts. Nullable only for rows that predate
+  // the sequence and for seed data.
+  trackingNumber   Int     @default(autoincrement())
+  trackingCode     String?
+  submissionStatus String  @default("In Consideration")
+  selectionStatus  String  @default("Under Review")
+  statusNote       String?
+  isArchived       Boolean @default(false)
+  hasCertificate   Boolean @default(false)
+
+  // Idempotency guard for Festival Email Setup's automated status emails —
+  // holds the status value the creator was last actually emailed about, so
+  // a re-run of the on-date sweep (or an unrelated field update touching
+  // this row) never double-sends. Null means never emailed. Compared
+  // against the *current* submissionStatus/selectionStatus to decide
+  // whether a send is still owed.
+  submissionEmailSentForStatus String?
+  selectionEmailSentForStatus  String?
+
+  // Set by the organizer's Laurel Creator distribution flow — the actual
+  // laurel design image (data URL) the creator downloads from their own
+  // dashboard's "Download Laurels" panel.
+  laurelImageUrl String?
+  laurelSentAt   DateTime?
+
+  address String?
+  city    String?
+  country String?
+  phone   String?
+
+  discountCode   String?
+  discountAmount Decimal?  @db.Decimal(10, 2)
+  totalPaid      Decimal   @default(0) @db.Decimal(10, 2)
+  currency       String    @default("USD")
+
+  // Real payment collection — mirrors TicketOrder's shape so the shared
+  // refund dispatcher can key off it the same way. Previously not persisted
+  // at all: the verified Razorpay payment id was discarded after checkout,
+  // making a submission fee impossible to refund through the gateway.
+  paidVia           String? // "razorpay" | "paypal" | "wallet"
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  paypalOrderId     String?
+  paypalCaptureId   String?
+
+  // Mirrors TicketOrder.ticketProtection — set at checkout time when the
+  // submitter paid the Submission Protection add-on (PlatformSetting.
+  // submissionProtectionPct). Determines whether a withdrawal refund pays
+  // 100% or the admin-configured submissionNonProtectedRefundPct cutoff.
+  submissionProtection Boolean @default(false)
+
+  // BoxOfficeZone's cut of this submission fee, snapshotted at submit time
+  // (see src/lib/server/submission-fee.ts). `totalPaid` stays what the
+  // creator paid; `platformFeeAmount` is what BoxOfficeZone keeps and
+  // `organizerNet` (= totalPaid - platformFeeAmount) what the organizer
+  // earns — all in this row's `currency`. The organizer always bears it;
+  // there's no creator-facing surcharge. 0 for free submissions / Standard.
+  platformFeePct    Decimal @default(0) @db.Decimal(5, 2)
+  platformFeeAmount Decimal @default(0) @db.Decimal(10, 2)
+  organizerNet      Decimal @default(0) @db.Decimal(10, 2)
+
+  // Set once this submission's organizerNet has been claimed by a real
+  // Payout — null means still unclaimed/in the organizer's available pool.
+  payoutId String?
+  payout   Payout? @relation(fields: [payoutId], references: [id], onDelete: SetNull)
+
+  deadlineLabel  String?
+  deadlineAt     DateTime?
+  screenerUrl    String?
+  notes          String?
+
+  // The creator's answers to the festival's SubmissionForm.customQuestions
+  // (see that model above), snapshotted at submit time as an array of
+  // { id, label, type, answer } — a snapshot rather than a live join so a
+  // later edit to the form never rewrites what was actually asked/answered
+  // on an already-submitted entry. Null when the festival has no submission
+  // form configured. Distinct from the judge-facing customAnswers above.
+  submissionFormAnswers Json?
+
+  // Real prize/award money an organizer credits to the creator's wallet —
+  // set once, atomically alongside the CreatorEarning row and the wallet
+  // credit itself (see src/lib/server/creator-earnings.ts). prizeCreditedAt
+  // is the idempotency guard: once set, this submission can't be awarded
+  // again (an organizer correction requires an admin wallet adjustment).
+  prizeAmount     Decimal?        @db.Decimal(10, 2)
+  prizeCurrency   String?
+  prizeAwardedAt  DateTime?
+  prizeCreditedAt DateTime?
+  earning         CreatorEarning?
+
+  categoryFees    SubmissionCategoryFee[]
+  review          Review?
+  downloadRequest DownloadRequest?
+  votes           Vote[]
+  certificateIssuances CertificateIssuance[]
+
+  // Student submissions: the creator picked the Student rate (or the category is Student Project Only)
+  // and attached their institute ID card. The image is kept as a base64 data URL and is only ever
+  // returned by access-checked routes (the creator, the festival's organizer, admins) — never in lists.
+  isStudentSubmission Boolean   @default(false)
+  studentIdImage      String?
+  studentIdFilename   String?
+  studentIdStatus     String? // "pending" | "accepted" | "rejected"
+  studentIdReviewNote String?
+  studentIdReviewedAt DateTime?
+
+  submittedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // A project can only be submitted to a given category once. This was
+  // enforced only by a findFirst check in POST /api/v1/submissions, which
+  // is a read-then-write race: submission checkout fires one request per
+  // (cart item x category) in parallel, so two identical ones both read
+  // "no existing row" and both inserted. The database is the only place
+  // that can actually settle it.
+  @@unique([projectId, festivalId, categoryId])
+  @@unique([festivalId, trackingCode])
+  @@index([festivalId, submittedAt])
+  @@index([submissionStatus, submittedAt])
+  @@index([country])
+  @@map("submission")
+}
+
+// A festival-level "when a submission's selectionStatus becomes X, auto-issue
+// a certificate" rule — configured from the organizer's Certificate Creator
+// panel (Auto-Issuance Rules). Uses the festival's single saved
+// certificateConfig scene as the template; see src/lib/server/
+// certificate-issuance.ts for the actual render/send pipeline and every
+// place a selectionStatus change checks these rules.
+model CertificateRule {
+  id            String   @id @default(cuid())
+  festivalId    String
+  festival      Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  // One of SELECTION_STATUSES (src/lib/submission-statuses.ts).
+  triggerStatus String
+  active        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  issuances CertificateIssuance[]
+
+  @@unique([festivalId, triggerStatus])
+  @@map("certificate_rule")
+}
+
+// Idempotency + audit record for one auto-issued certificate. The
+// (ruleId, submissionId) unique constraint is what stops a submission from
+// being re-issued a certificate every time an unrelated field on it changes.
+model CertificateIssuance {
+  id           String          @id @default(cuid())
+  ruleId       String
+  rule         CertificateRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  submissionId String
+  submission   Submission      @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  issuedAt     DateTime        @default(now())
+  emailedTo    String?
+
+  @@unique([ruleId, submissionId])
+  @@map("certificate_issuance")
+}
+
+// Server-computed pricing for one gateway order opened by the submission
+// checkout (see submissions/razorpay/create-order, submissions/paypal/
+// create-order). Closes the trust-boundary gap where POST /api/v1/submissions
+// previously accepted any razorpayPaymentId/paypalCaptureId the client sent
+// without checking it actually paid for the categories being claimed — a
+// single verified payment could otherwise be replayed across unlimited
+// Submission rows. One row per gateway order; `items` are claim tickets
+// consumed one-for-one as each category in the cart is actually submitted.
+model SubmissionPaymentBatch {
+  id        String   @id @default(cuid())
+  creatorId String
+  gateway   String // "razorpay" | "paypal"
+  orderId   String   @unique
+  currency  String
+  createdAt DateTime @default(now())
+
+  // Historical orders predate the verified amount and need reconciliation.
+  expectedTotal  Decimal? @db.Decimal(15, 2)
+  upgradeTier    String?
+  upgradeClaimed Boolean  @default(false)
+
+  items SubmissionPaymentBatchItem[]
+
+  @@index([creatorId])
+  @@map("submission_payment_batch")
+}
+
+// One claimable line item within a SubmissionPaymentBatch — proves the batch's
+// gateway order was actually priced to cover this exact (project, festival,
+// category, tier). POST /api/v1/submissions atomically claims one matching
+// unclaimed row (claimed: false -> true) before it will create a paid
+// Submission off that order id; a second attempt to reuse the same order for
+// the same cart line finds nothing left to claim and is rejected.
+model SubmissionPaymentBatchItem {
+  id         String   @id @default(cuid())
+  batchId    String
+  batch      SubmissionPaymentBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  projectId  String
+  festivalId String
+  categoryId String
+  tier       String
+  // The fee this line item was priced at when the gateway order was opened,
+  // in the festival's own currency — matches what /api/v1/submissions
+  // independently recomputes from scratch; kept here only for audit/support,
+  // never trusted as-is in place of that recomputation.
+  expectedFee Decimal @db.Decimal(10, 2)
+  // Whether Submission Protection covers this line (bought on top of the fee,
+  // or free with Premium) — decided server-side by the create-order route and
+  // copied onto Submission.submissionProtection when the line is claimed.
+  protection  Boolean @default(false)
+
+  claimed      Boolean   @default(false)
+  claimedAt    DateTime?
+  submissionId String?
+
+  @@index([batchId, festivalId, categoryId, tier, claimed])
+  @@map("submission_payment_batch_item")
+}
+
+// A real, backend-persisted record of prize/award money a creator earned
+// from winning a festival submission — created once, atomically, when an
+// organizer awards a prize (see src/lib/server/creator-earnings.ts). This is
+// the audit trail behind the creator's wallet balance; the actual spendable
+// balance itself always lives on User.creatorWalletDebt (negative = credit),
+// same signed ledger already used by donations/memberships/marketing
+// bookings — netAmountUsd is exactly what gets credited there.
+model CreatorEarning {
+  id String @id @default(cuid())
+
+  creatorId    String
+  creator      User       @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  submissionId String     @unique
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  festivalId   String
+  festival     Festival   @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  // Snapshots — survive the submission/festival being edited later.
+  projectTitle String
+  festivalName String
+
+  grossAmount  Decimal @db.Decimal(10, 2)
+  platformFee  Decimal @db.Decimal(10, 2)
+  netAmount    Decimal @db.Decimal(10, 2)
+  currency     String  @default("USD")
+  // The wallet ledger (User.creatorWalletDebt) is USD-denominated — this is
+  // netAmount converted to USD at award time (equal to netAmount when
+  // currency is already "USD"), i.e. exactly what was credited.
+  netAmountUsd Decimal @db.Decimal(10, 2)
+
+  // How the ORGANIZER actually paid for this prize — an existing wallet
+  // credit is applied first (up to whatever's available, never creating
+  // debt), and any remainder is charged via Razorpay or PayPal, verified
+  // before the creator's wallet is ever credited. Mirrors the same
+  // wallet+gateway hybrid used by marketing service bookings (see
+  // src/lib/server/marketing-checkout.ts).
+  paidVia                String  @default("wallet") // "wallet" | "razorpay" | "paypal"
+  organizerWalletAmount  Decimal @default(0) @db.Decimal(10, 2)
+  organizerGatewayAmount Decimal @default(0) @db.Decimal(10, 2)
+  paypalOrderId          String?
+  paypalCaptureId        String?
+  razorpayOrderId        String?
+  razorpayPaymentId      String?
+
+  // Which withdrawal request paid this earning out, once one has — set at
+  // approval time (see claimCreatorEarnings in
+  // src/lib/server/creator-payouts.ts), oldest-unclaimed-first, same
+  // "claim" convention as organizer TicketOrder/Submission/Donation ↔
+  // Payout. Purely a breakdown/audit trail: the wallet ledger
+  // (User.creatorWalletDebt) is what actually drives the available-balance
+  // math, this never needs reconciling against it.
+  payoutRequestId String?
+  payoutRequest   CreatorPayoutRequest? @relation(fields: [payoutRequestId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([creatorId, createdAt])
+  @@map("creator_earning")
+}
+
+// Mirrors OrganizerPayoutSettings — where a creator's wallet balance
+// actually gets sent, and whether they've chosen to have it swept out
+// automatically or only on request.
+model CreatorPayoutSettings {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // "auto" (default — swept out automatically once the wallet balance
+  // reaches AUTO_WITHDRAW_THRESHOLD, at month end) | "on_demand" (creator
+  // requests a withdrawal manually; still admin-approved before it pays out).
+  preference String @default("auto")
+
+  // "bank" | "paypal" | "upi" | null (nothing saved yet)
+  method String?
+
+  paypalEmail String?
+
+  bankAccountHolder String?
+  bankAccountNumber String?
+  bankIfscSwift     String?
+  bankName          String?
+
+  upiId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("creator_payout_settings")
+}
+
+// One row per creator wallet withdrawal — self-service on-demand request or
+// an auto-withdraw sweep — reviewed by an admin the same way organizer
+// payouts are (see Payout/OrganizerPayoutRequest). Unlike the organizer
+// flow there's no separate revenue ledger to claim from: the creator's
+// wallet balance (User.creatorWalletDebt) already IS the source of truth,
+// so approving a request here debits it directly instead of linking
+// claimed rows, and there's currently no on-demand fee (the platform's cut
+// was already taken out of grossAmount when the prize was awarded, see
+// CreatorEarning.platformFee) — feePct/feeAmount are kept for parity with
+// the organizer model and a possible fee later, but are always 0 today.
+model CreatorPayoutRequest {
+  id        String @id @default(cuid())
+  creatorId String
+  creator   User   @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  // "on_demand" (creator-initiated) | "auto" (monthly sweep)
+  type String @default("on_demand")
+
+  amount    Decimal @db.Decimal(10, 2) // requested withdrawal amount, before fee
+  feePct    Decimal @default(0) @db.Decimal(5, 2)
+  feeAmount Decimal @default(0) @db.Decimal(10, 2)
+  netAmount Decimal @db.Decimal(10, 2) // amount - feeAmount, what's actually paid out
+
+  method              String? // snapshot at request time: "bank" | "paypal" | "upi"
+  destinationSnapshot Json?   // snapshot of CreatorPayoutSettings destination fields
+
+  // "Processing" | "Approved" | "Paid" | "Rejected"
+  status String @default("Processing")
+
+  referenceNote     String? // admin-entered bank UTR / PayPal txn id / note — required to mark Paid
+  approvedAt        DateTime?
+  approvedByAdminId String?
+  paidAt            DateTime?
+  paidByAdminId     String?
+  rejectedAt        DateTime?
+  rejectedReason    String?
+
+  creatorEarnings CreatorEarning[]
+
+  requestedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([creatorId, status])
+  @@map("creator_payout_request")
+}
+
+// An admin-granted bonus added on top of a creator's tier-based video
+// storage quota (see PlatformSetting.creatorStorage*GB) — e.g. a one-off
+// exception for a specific creator, independent of their membership tier.
+// Ignored when the tier itself is already unlimited. Mirrors
+// OrganizerStreamingPlan's admin-grant concept, but purely additive rather
+// than a full plan replacement.
+model CreatorStorageGrant {
+  id      String @id @default(cuid())
+  userId  String @unique
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bonusGB Int    @default(0)
+
+  grantedByAdminId   String?
+  grantedByAdminName String?
+  adminNote          String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("creator_storage_grant")
+}
+
+// An organizer inviting a specific project of theirs' choosing to submit to
+// their festival, with a percentage discount — scoped to the project, not
+// the creator generally. Single-use: the discount applies to exactly one
+// category on one submission, then `status` flips to "used" and it won't
+// discount anything else, unless the organizer re-invites the same project
+// (which resets it back to "active").
+model FestivalInvite {
+  id          String   @id @default(cuid())
+  festivalId  String
+  festival    Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  organizerId String
+  organizer   User     @relation("FestivalInviteOrganizer", fields: [organizerId], references: [id], onDelete: Cascade)
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  creatorId   String
+  creator     User     @relation("FestivalInviteCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+
+  discountPercent Decimal   @db.Decimal(5, 2)
+  status          String    @default("active")
+  usedAt          DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  submissions Submission[]
+
+  @@unique([festivalId, projectId])
+  @@map("festival_invite")
+}
+
+model SubmissionCategoryFee {
+  id           String     @id @default(cuid())
+  submissionId String
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  categoryName String
+  amount       Decimal @db.Decimal(10, 2)
+  note         String?
+  sortOrder    Int     @default(0)
+
+  @@map("submission_category_fee")
+}
+
+// ── Tickets & Discounts ────────────────────────────────────────────
+
+model TicketType {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  name          String
+  type          String    @default("paid")
+  description   String?
+  // Short bullet-point perks ("Ticket Features" in Manage Tickets), e.g.
+  // "Front-row seating at all screenings" — rendered as the perk list under
+  // this ticket type on the public checkout page.
+  perks         String[]  @default([])
+  price         Decimal   @default(0) @db.Decimal(10, 2)
+  quantity      Int       @default(0)
+  date          String?
+  time          String?
+  salesStart    DateTime?
+  salesEnd      DateTime?
+  showRemaining Boolean   @default(false)
+  absorbFees    Boolean   @default(true)
+  sortOrder     Int       @default(0)
+
+  // Ticket types with existing orders can't be hard-deleted (TicketOrder ->
+  // TicketType is onDelete: Restrict) — removing one in Manage Tickets
+  // archives it instead, so it stops appearing to buyers/Box Office while
+  // historical orders keep a valid reference.
+  archived Boolean @default(false)
+
+  // Organizer-configured checkout form: which standard fields to collect
+  // (beyond the always-required name/email) plus custom questions. Same
+  // JSON shape applies to every ticket type saved from one wizard session.
+  checkoutFormConfig Json?
+
+  orders     TicketOrder[]
+  holds      TicketHold[]
+  venueDates TicketVenueDate[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("ticket_type")
+}
+
+model TicketVenueDate {
+  id           String        @id @default(cuid())
+  ticketTypeId String
+  ticketType   TicketType    @relation(fields: [ticketTypeId], references: [id], onDelete: Cascade)
+  // Null for an online event's session — there's no physical venue, just an
+  // event date/time picked from the festival's own Event Date & Timing list
+  // (see OrgCreateTicketPanel.tsx), the same way a physical ticket type
+  // picks a venue + one of those same dates.
+  venueId      String?
+  venue        FestivalVenue? @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  // Denormalized copy of the matching FestivalEventDate.title at the time
+  // the organizer picked this slot for a ticket — same reason date/time are
+  // copied here instead of just referencing FestivalEventDate: a ticket's
+  // sold sessions need to stay stable even if the festival's own date list
+  // changes later.
+  title     String?
+  date      String
+  time      String?
+  timeTo    String?
+  sortOrder Int     @default(0)
+
+  @@map("ticket_venue_date")
+}
+
+model TicketOrder {
+  id           String     @id @default(cuid())
+  festivalId   String
+  festival     Festival   @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  ticketTypeId String
+  ticketType   TicketType @relation(fields: [ticketTypeId], references: [id], onDelete: Restrict)
+
+  buyerName     String
+  buyerEmail    String
+  buyerPhone    String?
+  // Answers to the ticket type's organizer-configured Address/Gender/Date of
+  // Birth toggles and custom questions, e.g. { address?, gender?,
+  // dateOfBirth?, custom: { [questionId]: answer } }. Optional — buyers/
+  // organizers can leave it unset and (for Box Office) fill it in later.
+  customAnswers Json?
+  quantity      Int
+  unitPrice     Decimal @db.Decimal(10, 2)
+  total         Decimal @db.Decimal(10, 2)
+  currency      String  @default("USD")
+  status        String  @default("Confirmed")
+
+  // BoxOfficeZone's cut on this order, snapshotted at purchase time (see
+  // src/lib/server/ticket-fee.ts + ticket-pricing.ts). `total` above always
+  // stays the ticket face value (unitPrice * quantity) — it is NOT reduced
+  // by any coupon discount; see `discountAmount` below for that.
+  // `platformFeePct` is the rate applied, `platformFeeAmount` the
+  // money BoxOfficeZone keeps, `organizerNet` what the organizer earns from
+  // this order — all in the order's own `currency`.
+  //   feePassedToBuyer = false (absorbed): buyer was charged `total`,
+  //     organizerNet = total - platformFeeAmount.
+  //   feePassedToBuyer = true: buyer was charged `total + platformFeeAmount`,
+  //     organizerNet = total (organizer keeps full face value).
+  // A 0% fee (Standard tier / free tickets) leaves fee fields at 0 and
+  // organizerNet = total.
+  platformFeePct    Decimal @default(0) @db.Decimal(5, 2)
+  platformFeeAmount Decimal @default(0) @db.Decimal(10, 2)
+  organizerNet      Decimal @default(0) @db.Decimal(10, 2)
+  feePassedToBuyer  Boolean @default(false)
+
+  // This row's share of any coupon discount applied at checkout — a coupon
+  // is applied once to the whole cart, so a multi-ticket-type purchase
+  // prorates it across its TicketOrder rows by face-value share (see
+  // /api/v1/tickets/purchase). What the buyer actually paid for this row is
+  // `total - discountAmount`, never `total` alone — refund logic must use
+  // that net figure or it will try to refund more than the gateway captured.
+  discountAmount Decimal @default(0) @db.Decimal(10, 2)
+
+  // Set once this order's organizerNet has been claimed by a real Payout —
+  // null means still unclaimed/in the organizer's available pool. See
+  // src/lib/server/payouts.ts and src/lib/server/organizer-transactions.ts.
+  payoutId String?
+  payout   Payout? @relation(fields: [payoutId], references: [id], onDelete: SetNull)
+
+  // A single checkout can buy several ticket TYPES at once — each type gets
+  // its own row here sharing the same bookingRef, so bookingRef alone can't
+  // be @unique (only combined with ticketTypeId, one row per type per booking).
+  bookingRef       String
+  discountCode     String?
+  ticketProtection Boolean @default(false)
+
+  // Real payment collection — "razorpay" is verified via the Razorpay Orders
+  // API (see src/lib/razorpay.ts), "paypal" via the PayPal Orders API, both
+  // before the booking is created.
+  paidVia           String  @default("razorpay")
+  paypalOrderId     String?
+  paypalCaptureId   String?
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+
+  // Snapshot of the venue/date/time slot chosen at booking time (from
+  // TicketVenueDate, or the ticket type's own date/time when it has no
+  // venue-specific slots). Kept as plain fields — not a hard FK to
+  // TicketVenueDate — so this survives the organizer later editing or
+  // removing that schedule row.
+  venueId     String?
+  venue       FestivalVenue? @relation(fields: [venueId], references: [id], onDelete: SetNull)
+  // Snapshot of TicketVenueDate.title (e.g. "Opening Ceremony") at booking
+  // time, same reasoning as the fields above.
+  title       String?
+  eventDate   String?
+  eventTime   String?
+  eventTimeTo String?
+
+  // "checkout" (buyer-facing purchase flow) | "manual" (organizer-entered via
+  // Box Office). paymentMethod is only set for manual entries — "Cash" |
+  // "Online" | "Free" — checkout orders keep it null and are distinguished
+  // synthetically instead (see the attendees list API).
+  source        String  @default("checkout")
+  paymentMethod String?
+
+  checkedInCount Int @default(0)
+
+  // Set when the organizer archives this order out of Manage Attendees (hidden from the active
+  // list, restorable). Display-only — it never changes sales, revenue or refund numbers.
+  archivedAt DateTime?
+
+  // Online screening gate: the booking reference itself is one-time-use for
+  // unlocking the video-watch page. First successful verification issues
+  // this token, which the browser stores locally to re-enter without
+  // retyping the code; the booking ref itself can't be redeemed again.
+  screeningAccessToken String?   @unique
+  screeningVerifiedAt  DateTime?
+
+  vote Vote?
+
+  // Self-service cancellation (see /festivals/[slug]/ticket/[id]). Full
+  // refund when the order has Ticket Protection, otherwise a partial
+  // refund after the standard cancellation fee. These are only populated
+  // once the organizer approves a cancellation request (see below).
+  //
+  // `quantity`/`total`/`discountAmount` above are NEVER reduced by a refund —
+  // they always stay the original face value of the purchase, exactly like
+  // `organizerNet` already does. How much of this order has since been
+  // refunded lives here instead: `refundedQuantity` is the cumulative count
+  // of tickets refunded across every refund event on this order (0 when
+  // untouched, equal to `quantity` once fully refunded), and `refundAmount`
+  // is the cumulative dollar amount actually paid back to the buyer. Any
+  // code that needs "what's still active on this order" must derive it —
+  // `activeQuantity = quantity - refundedQuantity`, `activeTotal = unitPrice
+  // * activeQuantity` — rather than reading `quantity`/`total` directly.
+  cancelledAt      DateTime?
+  refundMethod     String?
+  refundAmount     Decimal?  @db.Decimal(10, 2)
+  refundedQuantity Int       @default(0)
+
+  // Buyer-submitted cancellation request, pending organizer approval/rejection.
+  // "Pending" | "Rejected" — null means no active or past request.
+  cancellationStatus          String?
+  cancellationRequestedQty    Int?
+  cancellationRequestedAt     DateTime?
+  cancellationRefundMethod    String?
+  cancellationEstimatedRefund Decimal?  @db.Decimal(10, 2)
+
+  // Event-lifecycle emails — tracked per order (not just per festival) so a
+  // ticket bought after the festival-wide reminder window still gets its own
+  // reminders/thank-you rather than being silently skipped.
+  reminder1WeekSentAt     DateTime?
+  reminder1DaySentAt      DateTime?
+  postEventThankYouSentAt DateTime?
+  // Sent once, at the exact date/time of this order's booked screening slot,
+  // for online festivals using an external streaming platform (see
+  // Festival.streamingPlatform) — carries the organizer's external link plus
+  // a notice that it leaves BoxOfficeZone. Built-in-player festivals never
+  // set this; those attendees unlock access on-site via screeningAccessToken.
+  screeningLinkSentAt     DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([festivalId, createdAt])
+  @@index([status, createdAt])
+  // One captured/verified payment can legitimately back several rows here —
+  // one per ticket type in the cart (see the comment on bookingRef above) —
+  // but never twice for the *same* ticket type. Combined with ticketTypeId
+  // (nullable columns still allow unlimited nulls, i.e. manual/free Box
+  // Office entries), this guards against a double-click or retried
+  // checkout double-booking the same line from one real charge.
+  @@unique([paypalCaptureId, ticketTypeId])
+  @@unique([razorpayPaymentId, ticketTypeId])
+  @@map("ticket_order")
+}
+
+// One audience vote per ticket order — cast for a Submission (a project
+// entered into this festival). A ticket holder can change their vote
+// (upsert by ticketOrderId) any time before the organizer's voting window
+// closes; the unique constraint is what enforces "one vote per ticket".
+model Vote {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  submissionId String
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  ticketOrderId String      @unique
+  ticketOrder   TicketOrder @relation(fields: [ticketOrderId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([festivalId, submissionId])
+  @@map("vote")
+}
+
+// A single-URL, Bunny-hosted screening playlist that can be assigned to one
+// or more online event window dates — organizers upload multiple videos
+// into it and set their play sequence; viewers get one link that
+// auto-advances through the ordered items (see the
+// watch/playlist/[playlistId] page) without the URL ever changing.
+model ScreeningPlaylist {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  title String
+
+  // Admin moderation kill-switch (Video & Storage console). A "suspended"
+  // playlist stops playing on its public watch page regardless of schedule.
+  status           String    @default("active") // "active" | "suspended"
+  suspendedAt      DateTime?
+  suspensionReason String?
+
+  items     ScreeningPlaylistItem[]
+  schedules ScreeningPlaylistSchedule[]
+
+  createdAt DateTime @default(now())
+
+  @@map("screening_playlist")
+}
+
+// One row per event-window date a playlist is assigned to — each is sent
+// (and tracked as Scheduled/Sent) independently.
+model ScreeningPlaylistSchedule {
+  id         String            @id @default(cuid())
+  playlistId String
+  playlist   ScreeningPlaylist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+
+  eventDateId String
+  eventDate   FestivalEventDate @relation(fields: [eventDateId], references: [id], onDelete: Cascade)
+
+  scheduledAt DateTime
+  status      String    @default("Scheduled")
+  sentAt      DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@unique([playlistId, eventDateId])
+  @@map("screening_playlist_schedule")
+}
+
+model ScreeningPlaylistItem {
+  id         String            @id @default(cuid())
+  playlistId String
+  playlist   ScreeningPlaylist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+
+  title      String
+  fileSizeMB Decimal @default(0) @db.Decimal(10, 2)
+  // Play sequence within the playlist — lower plays first.
+  sortOrder  Int     @default(0)
+
+  // Bunny Stream video GUID (see src/lib/bunny.ts). Set when the upload is
+  // issued — the file itself goes direct from the browser to Bunny.
+  bunnyVideoId String?
+  uploadStatus String  @default("pending")
+  uploadError  String?
+
+  createdAt DateTime @default(now())
+
+  @@map("screening_playlist_item")
+}
+
+model DesignServiceRequest {
+  id             String  @id @default(cuid())
+  serviceId      String
+  serviceTitle   String
+  designName     String?
+  description    String  @db.Text
+  referenceImage String? @db.Text
+
+  requesterId   String
+  requester     User   @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+  requesterRole String
+
+  status String @default("New")
+
+  createdAt DateTime @default(now())
+
+  references DesignReference[]
+  statusEmails DesignStatusEmail[]
+
+  @@map("design_service_request")
+}
+
+model DesignReference {
+  id        String @id @default(cuid())
+  requestId String
+  request   DesignServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  position  Int
+  mimeType  String
+  content   Bytes
+
+  @@unique([requestId, position])
+  @@map("design_reference")
+}
+
+model DesignStatusEmail {
+  id            String @id @default(cuid())
+  requestId     String
+  request       DesignServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  status        String
+  createdAt     DateTime @default(now())
+  nextAttemptAt DateTime @default(now())
+  attempts      Int @default(0)
+  deliveredAt   DateTime?
+
+  @@index([deliveredAt, nextAttemptAt])
+  @@map("design_status_email")
+}
+
+
+model ServiceCategory {
+  id          String @id @default(cuid())
+  key         String @unique
+  label       String
+  description String
+  iconName    String
+  color       String
+  audience    String @default("both")
+  order       Int    @default(0)
+
+  services Service[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("service_category")
+}
+
+model Service {
+  id           String          @id @default(cuid())
+  slug         String          @unique
+  categoryId   String
+  category     ServiceCategory @relation(fields: [categoryId], references: [id])
+  title        String
+  tagline      String
+  description  String          @db.Text
+  deliverables String[]
+  turnaround   String
+  priceFrom    Int
+  color        String
+  imageUrl     String?         @db.Text
+  recommended  Boolean         @default(false)
+  audience     String          @default("both")
+  order        Int             @default(0)
+  active       Boolean         @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("service")
+}
+
+model SupportTicket {
+  id  String @id @default(cuid())
+  seq Int    @unique @default(autoincrement())
+
+  subject  String
+  category String
+  priority String @default("Medium")
+  status   String @default("Raised")
+
+  submitterType String
+
+  unreadForRequester Boolean @default(false)
+  unreadForAdmin     Boolean @default(true)
+
+  requesterId String
+  requester   User   @relation("SupportTicketRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+
+  messages SupportTicketMessage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("support_ticket")
+}
+
+model SupportTicketMessage {
+  id       String        @id @default(cuid())
+  ticketId String
+  ticket   SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  senderType String
+  senderId   String?
+  body       String  @db.Text
+
+  attachments SupportTicketAttachment[]
+
+  createdAt DateTime @default(now())
+
+  @@map("support_ticket_message")
+}
+
+model SupportTicketAttachment {
+  id        String               @id @default(cuid())
+  messageId String
+  message   SupportTicketMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  fileName String
+  fileType String?
+  fileSize String?
+  url      String  @db.Text
+
+  createdAt DateTime @default(now())
+
+  @@map("support_ticket_attachment")
+}
+
+model Feedback {
+  id String @id @default(cuid())
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  subject String // "design" | "technical" | "bug" | "improvement" | "other"
+  message String  @db.Text
+  page    String?
+
+  imageUrl      String? @db.Text
+  imageFileName String?
+
+  status String @default("new") // "new" | "reviewed" | "archived"
+
+  createdAt DateTime @default(now())
+
+  @@map("feedback")
+}
+
+model Testimonial {
+  id String @id @default(cuid())
+
+  name     String
+  role     String
+  location String
+  image    String
+  quote    String @db.Text
+
+  targetLabel String
+  targetValue String
+
+  category String // "filmmaker" | "screenwriter" | "organizer"
+  iconType String // "trophy" | "camera" | "pen" | "clapper" | "document" | "globe"
+  rating   Int?
+
+  // Manually-entered quote translations, keyed by locale code (e.g. "de", "fr" —
+  // see src/lib/i18n/locales.ts). Shape: { [locale]: { quote: string } }.
+  // A locale with no entry (or an empty quote) falls back to the base `quote` field.
+  translations Json?
+
+  featured Boolean @default(false)
+  isOnHome Boolean @default(false)
+  order    Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("testimonial")
+}
+
+// One row per footer category ("film-festivals", "script-contests",
+// "photography-contests", "music-contests", "online-festival") — admin-editable
+// marketing/explainer content for that category's dedicated landing page.
+// `translations` mirrors Testimonial.translations: { [locale]: { ...same
+// field names as below... } }, only non-empty overrides, falls back to the
+// base (English) field/array otherwise. See src/lib/i18n/locales.ts for
+// locale codes and src/lib/category-landing-server.ts for the merge logic.
+model CategoryLandingPage {
+  id String @id @default(cuid())
+
+  slug String @unique
+
+  heroLabel      String
+  heroTitleLine1 String
+  heroTitleLine2 String
+  heroSubtitle   String @db.Text
+
+  heroImage String? @db.Text
+  heroVideo String? @db.Text
+
+  aboutHeading String
+  aboutBody    String @db.Text
+
+  // { title: string; desc: string }[]
+  benefits Json
+
+  howItWorksHeading String
+  // { title: string; desc: string }[]
+  steps             Json
+
+  ctaHeading       String
+  ctaSubtitle      String @db.Text
+  ctaButtonText    String
+  ctaButtonLink    String
+  ctaSecondaryText String
+  ctaSecondaryLink String
+
+  // Festival.eventTypes value to filter the "see it in action" example
+  // cards by (e.g. "Film Festival"), or null when onlineOnly is used instead.
+  eventTypeFilter String?
+  onlineOnly      Boolean @default(false)
+  showInFooter    Boolean @default(true)
+
+  translations Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("category_landing_page")
+}
+
+model Partner {
+  id String @id @default(cuid())
+
+  name  String
+  image String  @db.Text
+  link  String?
+
+  isOnHome Boolean @default(true)
+  order    Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("partner")
+}
+
+model BrandLogo {
+  id String @id @default(cuid())
+
+  name  String
+  // Image is either a public URL or a data: URI (webp/svg) produced by the
+  // admin's upload — PNG/JPG uploads are converted to webp server-side to
+  // keep the marquee light; SVG uploads pass through unconverted.
+  image String  @db.Text
+  link  String?
+
+  isOnHome Boolean @default(true)
+  order    Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("brand_logo")
+}
+
+// Admin-managed hero image carousel on the public /buy-and-sell page — a
+// stored /uploads/... path (see saveDataUrlImage in src/lib/local-media.ts),
+// not a data URI, since these are full hero photos rather than small logos.
+// An empty table falls back to a hardcoded default set — see
+// getBuyAndSellCarouselImages in src/lib/buy-and-sell-carousel-server.ts —
+// so the page never renders with no carousel at all.
+model BuyAndSellCarouselImage {
+  id    String @id @default(cuid())
+  image String @db.Text
+  order Int    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("buy_and_sell_carousel_image")
+}
+
+// Admin-managed social platform links shown in the site Footer's icon row.
+// `icon` is an Iconify key (e.g. "simple-icons:instagram", from the
+// simple-icons set — see AdminSocialMediaPanel's ICON_CHOICES) rather than a
+// bundled SVG, so a new platform needs no code change. `color` is optional —
+// unset falls back to the Footer's default monochrome icon styling.
+model SocialMediaLink {
+  id String @id @default(cuid())
+
+  platform String
+  icon     String
+  url      String
+  color    String?
+
+  order  Int     @default(0)
+  active Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("social_media_link")
+}
+
+// Admin-managed blog category — created/renamed/reordered entirely from the
+// admin News panel (no fixed enum of categories, unlike CategoryLandingPage's
+// 5 fixed footer slugs).
+model BlogCategory {
+  id String @id @default(cuid())
+
+  name  String
+  slug  String @unique
+  order Int    @default(0)
+
+  // { [locale]: { name } } — only non-empty overrides, falls back to `name`.
+  translations Json?
+
+  posts BlogPost[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("blog_category")
+}
+
+model BlogPost {
+  id String @id @default(cuid())
+
+  slug    String @unique
+  title   String
+  excerpt String @db.Text
+
+  // URL or a base64 data: URI, same inline-storage convention as every
+  // other admin media field (see MediaField.tsx).
+  coverImage String @db.Text
+
+  categoryId String?
+  category   BlogCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  tags String[]
+
+  authorName   String
+  authorAvatar String? @db.Text
+
+  // Ordered array of content blocks:
+  // { type: "paragraph" | "heading" | "image" | "gallery"; text?; url?; caption?; images?: string[] }
+  content Json
+
+  status String @default("draft") // "draft" | "published"
+
+  isOnHome Boolean @default(false)
+  order    Int     @default(0)
+
+  publishedAt DateTime?
+
+  // { [locale]: { title?, excerpt?, content?: Block[] } } — same
+  // non-empty-override-falls-back-to-English convention as
+  // Testimonial.translations.
+  translations Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("blog_post")
+}
+
+model Donation {
+  id         String   @id @default(cuid())
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  // Set only when the donor was signed in at checkout — a real guest
+  // donation (the common case) leaves this null and is identified purely by
+  // donorName/donorEmail, same as before.
+  donorId String?
+  donor   User?   @relation("FestivalDonations", fields: [donorId], references: [id], onDelete: SetNull)
+
+  donorName  String?
+  donorEmail String?
+  amount     Decimal @db.Decimal(10, 2)
+  currency   String  @default("USD")
+  message    String?
+
+  // Real payment collection — "razorpay" is verified via the Razorpay Orders
+  // API, "paypal" via the PayPal Orders API, and "wallet" spends an existing
+  // creator wallet credit (never creates new debt) before the donation is
+  // recorded. See src/lib/server/festival-donations.ts.
+  paidVia           String  @default("razorpay")
+  status            String  @default("Received") // "Received" | "Refunded"
+  paypalOrderId     String?
+  paypalCaptureId   String?
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+
+  // Set (or bumped) each time a RefundRequest against this donation
+  // resolves — refundAmount is cumulative across multiple partial refunds
+  // (see decideDonation), and status only flips to "Refunded" once it
+  // reaches the full donation amount; a partial refund leaves status
+  // "Received" so the remaining balance can still be refunded later.
+  refundedAt   DateTime?
+  refundAmount Decimal?  @db.Decimal(10, 2)
+
+  bookingRef String @unique
+
+  // Set once this donation has been claimed by a real Payout — null means
+  // still unclaimed/in the organizer's available pool.
+  payoutId String?
+  payout   Payout? @relation(fields: [payoutId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([festivalId, createdAt])
+  // Nullable, so wallet-paid donations (which never set these) can freely
+  // repeat null — but a real captured/verified payment reference can only
+  // ever back one donation, guarding against a double-click or retried
+  // request double-recording the same payment.
+  @@unique([paypalCaptureId])
+  @@unique([razorpayPaymentId])
+  @@map("donation")
+}
+
+model DiscountCode {
+  id          String   @id @default(cuid())
+  festivalId  String
+  festival    Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  organizerId String
+
+  code                   String
+  type                   String    @default("percentage")
+  value                  Decimal   @db.Decimal(10, 2)
+  appliesTo              String    @default("submissions")
+  maxUses                Int?
+  currentUses            Int       @default(0)
+  expiryDate             DateTime?
+  // "active" | "paused" | "pending_admin" | "rejected". An organizer-created
+  // code with isDeadlineWaiver=true is never directly usable — it's created
+  // as "pending_admin" instead of the usual "active" default (see
+  // POST /api/v1/organizer/discount-codes) and stays unusable
+  // (isDiscountCodeUsable requires status === "active") until an admin
+  // reviews and approves it, at which point `extendDays` is set to
+  // whatever the admin decided (which may differ from requestedExtendDays)
+  // and status flips to "active". "rejected" is the admin's alternative to
+  // approval — a terminal state, same as "active"/"paused" from then on.
+  status                 String    @default("active")
+  isDeadlineWaiver       Boolean   @default(false)
+  // The organizer's original ask, kept as an immutable snapshot even after
+  // admin approval — extendDays above is the actual, possibly-adjusted,
+  // effective value once approved (null while still pending_admin).
+  requestedExtendDays    Int?
+  extendDays             Int?
+  appliesToDeadlineLabel String?
+
+  adminDecisionAt   DateTime?
+  adminDecisionById String?
+  adminNote         String?   @db.Text
+
+  createdAt DateTime @default(now())
+
+  @@unique([festivalId, code])
+  @@map("discount_code")
+}
+
+// ── Full project model (Phase 5) ───────────────────────────────────
+
+model ProjectCredit {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  role      String
+  name      String
+  sortOrder Int    @default(0)
+
+  @@map("project_credit")
+}
+
+model ProjectSpec {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  label     String
+  value     String
+  sortOrder Int    @default(0)
+
+  @@map("project_spec")
+}
+
+model ProjectAward {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  festival  String
+  category  String?
+  year      String?
+  type      String?
+  country   String?
+  place     String?
+  date      String?
+  sortOrder Int     @default(0)
+
+  @@map("project_award")
+}
+
+model ProjectGallery {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  url       String
+  type      String  @default("link")
+  name      String?
+  sortOrder Int     @default(0)
+
+  @@map("project_gallery")
+}
+
+model ProjectAttachment {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  title     String
+  url       String
+  fileSize  String?
+  fileType  String?
+  sortOrder Int     @default(0)
+
+  @@map("project_attachment")
+}
+
+model ProjectNews {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  newsName      String
+  publisherName String?
+  thumbnailUrl  String?
+  newsUrl       String?
+  sortOrder     Int     @default(0)
+
+  @@map("project_news")
+}
+
+model ProjectAccreditation {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  organization String
+  title        String?
+  date         String?
+  description  String?
+  country      String?
+  sortOrder    Int     @default(0)
+
+  @@map("project_accreditation")
+}
+
+model ProjectSocialLink {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  platform String
+  url      String
+
+  @@map("project_social_link")
+}
+
+// ── Event taxonomy (Categories / Genres per Event Type) ──────────────────
+// Global reference data, not tied to a specific festival — lets organizers
+// pick from a curated list scoped to the Event Type(s) they run, and will be
+// editable from the super admin panel once that exists.
+model EventType {
+  id        String @id @default(cuid())
+  name      String @unique
+  sortOrder Int    @default(0)
+
+  categories EventCategoryOption[]
+  genres     EventGenreOption[]
+
+  @@map("event_type")
+}
+
+// Admin-managed catalog of festival accreditation badges (Academy Award,
+// BAFTA, FIAPF, etc.) shown to organizers in Manage Festival's "Event
+// Accreditation" picker. `slug` is what gets stored on FestivalAccreditation
+// .type for a selected preset — it's generated once from `name` at creation
+// and never changed afterward, since renaming it would silently orphan every
+// festival that already selected this badge. Distinct from an organizer's
+// own "+ Add Custom" accreditations (FestivalAccreditation.type = "custom"),
+// which stay per-festival and aren't part of this shared catalog.
+model AccreditationType {
+  id   String @id @default(cuid())
+  slug String @unique
+
+  name     String
+  subtitle String?
+
+  // URL or a base64 data: URI, same inline-storage convention as every
+  // other admin media field (see MediaField.tsx). Null falls back to a
+  // generic icon in the organizer picker.
+  logo String? @db.Text
+
+  accentColorFrom String @default("#0177cf")
+  accentColorTo   String @default("#014a80")
+
+  sortOrder Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("accreditation_type")
+}
+
+model EventCategoryOption {
+  id          String    @id @default(cuid())
+  eventTypeId String
+  eventType   EventType @relation(fields: [eventTypeId], references: [id], onDelete: Cascade)
+
+  name      String
+  sortOrder Int    @default(0)
+
+  @@map("event_category_option")
+}
+
+model EventGenreOption {
+  id          String    @id @default(cuid())
+  eventTypeId String
+  eventType   EventType @relation(fields: [eventTypeId], references: [id], onDelete: Cascade)
+
+  name      String
+  sortOrder Int    @default(0)
+
+  @@map("event_genre_option")
+}
+
+// ── Project taxonomy (Project Type / Category / Genre) ────────────────────
+// Reference data for the Creator side (project creation/edit forms and the
+// public /projects browse filters). Like the Event taxonomy above, a Project
+// Type owns its own Categories and Genres: the forms only offer the ones that
+// belong to the chosen type. A row with a null projectTypeId is a legacy
+// "applies to every type" entry from before the lists were scoped; the
+// scripts/migrate-project-taxonomy-scope.ts one-off copies those onto every type.
+// Names are unique per type, enforced by the admin routes (a plain index here
+// so the schema push stays additive).
+model ProjectTypeOption {
+  id        String @id @default(cuid())
+  name      String @unique
+  sortOrder Int    @default(0)
+
+  categories ProjectCategoryOption[]
+  genres     ProjectGenreOption[]
+
+  @@map("project_type_option")
+}
+
+model ProjectCategoryOption {
+  id            String             @id @default(cuid())
+  projectTypeId String?
+  projectType   ProjectTypeOption? @relation(fields: [projectTypeId], references: [id], onDelete: Cascade)
+  name          String
+  sortOrder     Int                @default(0)
+
+  @@index([projectTypeId])
+  @@map("project_category_option")
+}
+
+model ProjectGenreOption {
+  id            String             @id @default(cuid())
+  projectTypeId String?
+  projectType   ProjectTypeOption? @relation(fields: [projectTypeId], references: [id], onDelete: Cascade)
+  name          String
+  sortOrder     Int                @default(0)
+
+  @@index([projectTypeId])
+  @@map("project_genre_option")
+}
+
+// ── FAQ Chatbot (bottom-right widget) ─────────────────────────────────────
+// Fully admin-editable: quick-action categories shown in the welcome menu,
+// each with its own list of questions/answers. A category can instead be
+// marked `isSupportLink` to show a static "contact support" content block
+// (intro text + email + hours + CTA button) instead of a question list.
+model ChatbotCategory {
+  id       String  @id @default(cuid())
+  key      String  @unique
+  label    String
+  icon     String  @default("chat")
+  order    Int     @default(0)
+  isActive Boolean @default(true)
+
+  isSupportLink Boolean @default(false)
+  introText     String? @db.Text
+  ctaLabel      String?
+  ctaUrl        String?
+  supportEmail  String?
+  supportHours  String?
+
+  questions ChatbotQuestion[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("chatbot_category")
+}
+
+model ChatbotQuestion {
+  id         String          @id @default(cuid())
+  categoryId String
+  category   ChatbotCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  question String
+  answer   String  @db.Text
+  order    Int     @default(0)
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([categoryId])
+  @@map("chatbot_question")
+}
+
+// Admin-managed catalog of paid promotional services (website/email/social)
+// shown in the Creator "Marketing" and Organizer "Marketing" dashboard
+// panels — see MarketingPanel.tsx / OrgMarketingPanel.tsx. Bookings are
+// slot-limited per day/week/month (see MarketingBooking) and reviewed by
+// admins in AdminMarketingRequestsPanel, categorized by requester role.
+model MarketingService {
+  id            String   @id @default(cuid())
+  // Stable `key` of a MarketingServiceCategory row — admin-managed, no longer
+  // a fixed website/email/social set. Kept as a plain string (not an FK) so
+  // booking snapshots / invoices / emails that carry the category keep working.
+  category      String
+  targetRole    String   @default("both") // "creator" | "organizer" | "both"
+  title         String
+  tagline       String
+  description   String
+  // Optional badge shown before the service name. Precedence: logoUrl (an
+  // uploaded data-URL) → iconName (a lucide-react icon) → the parent
+  // category's icon.
+  iconName      String?
+  logoUrl       String?
+  // Feature bullet list shown on the service card.
+  highlights    String[]
+  // Uploaded picture(s) — data URLs, same storage convention as everywhere
+  // else in this app (see src/lib/storage.ts).
+  images        String[]
+  // Which of "day" | "week" | "month" this service can be booked in.
+  units         String[]
+  // Pricing table: [{ key, label, prices: { day?, week?, month? } }] — admin
+  // can add tiers beyond the default Standard/Pro/Premium/Student set, and
+  // each tier prices independently per unit rather than a flat discount %.
+  tiers         Json     @default("[]")
+  // Free-text delivery blurb per unit, e.g. { day: "24h placement", ... }.
+  deliveryNotes Json     @default("{}")
+  reachNote     String?
+  // How many concurrent bookings the same date/unit can hold before it's
+  // shown as unavailable — defaults to 1 (exclusive/one-at-a-time slot).
+  slotsPerUnit  Int      @default(1)
+  recommended   Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  sortOrder     Int      @default(0)
+
+  bookings MarketingBooking[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("marketing_service")
+}
+
+// Admin-managed categories for the Marketing Catalog (previously the fixed
+// website/email/social set). Mirrors ServiceCategory. MarketingService.category
+// stores the `key` of one of these rows.
+model MarketingServiceCategory {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  label       String
+  description String   @default("")
+  // Badge for the category: an uploaded logo (data-URL) takes precedence over
+  // the lucide-react icon named by iconName.
+  iconName    String   @default("Megaphone")
+  logoUrl     String?
+  color       String   @default("#0177cf")
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("marketing_service_category")
+}
+
+model MarketingBooking {
+  id        String           @id @default(cuid())
+  serviceId String
+  service   MarketingService @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   String // "creator" | "organizer"
+
+  // Exactly one of these is set, matching `role`.
+  festivalId String?
+  festival   Festival? @relation(fields: [festivalId], references: [id], onDelete: SetNull)
+  projectId  String?
+  project    Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  // Snapshot of the tier/price picked at booking time — kept even if the
+  // admin later edits or removes that tier from the service.
+  tierKey   String
+  tierLabel String
+  unit      String // "day" | "week" | "month"
+  startDate DateTime
+  endDate   DateTime
+  price     Decimal  @db.Decimal(10, 2)
+  currency  String   @default("USD")
+
+  // Set when the picked tier (tierKey "pro"/"premium") sits above the
+  // buyer's actual membership plan at booking time — the membership-plan
+  // price differential is added to this order rather than silently letting
+  // them buy Premium-tier pricing on a Free/Pro account. Computed
+  // server-side from the live membership pricing table, never trusted from
+  // the client. Does NOT itself change the buyer's membership record — see
+  // MarketingBooking review flow / admin coordination.
+  requiresUpgrade Boolean  @default(false)
+  upgradeFromTier String?
+  upgradeToTier   String?
+  upgradeAddOn    Decimal? @db.Decimal(10, 2)
+
+  // Real payment collection — an existing wallet credit is applied first (up
+  // to whatever's available, never creating debt the way a membership "Pay
+  // Later" purchase would), and any remainder is charged via Razorpay or
+  // PayPal. walletAmount + gatewayAmount always sum to (price + upgradeAddOn
+  // when requiresUpgrade). paidVia names whichever gateway covered the
+  // remainder — "wallet" when the wallet credit alone covered the full
+  // total. See src/lib/server/marketing-checkout.ts.
+  paidVia           String  @default("wallet") // "wallet" | "razorpay" | "paypal"
+  walletAmount      Decimal @default(0) @db.Decimal(10, 2)
+  gatewayAmount     Decimal @default(0) @db.Decimal(10, 2)
+  paypalOrderId     String?
+  paypalCaptureId   String?
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+
+  status       String    @default("pending") // pending | approved | rejected | cancelled
+  reviewNote   String?
+  reviewedAt   DateTime?
+  reviewedById String?
+
+  // Set once a RefundRequest against this booking resolves.
+  refundedAt   DateTime?
+  refundAmount Decimal?  @db.Decimal(10, 2)
+
+  // Promo creative the buyer uploads at checkout (banners, images) for the
+  // marketing team to run. Kept in a child table, not a String[] here, so the
+  // admin review queue and the buyer's booking list can page without pulling
+  // multi-MB data URLs into every row.
+  assets MarketingBookingAsset[]
+
+  createdAt DateTime @default(now())
+
+  @@index([serviceId, status, startDate, endDate])
+  @@map("marketing_booking")
+}
+
+model MarketingBookingAsset {
+  id        String           @id @default(cuid())
+  bookingId String
+  booking   MarketingBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  // Data URL, same storage convention as the rest of the app (src/lib/storage.ts).
+  url       String @db.Text
+  filename  String
+  sizeBytes Int
+
+  createdAt DateTime @default(now())
+
+  @@index([bookingId])
+  @@map("marketing_booking_asset")
+}
+
+// Who each uploaded Bunny video belongs to — Bunny has no notion of our users.
+// Checked before a video is deleted or signed for playback.
+model VideoAsset {
+  id             String   @id // Bunny video GUID
+  ownerUserId    String?
+  purpose        String // "project" | "screening" | "quick" (no-login, unclaimed)
+  sizeMB         Float    @default(0)
+  // Only for "quick" uploads, until claimed by the account created for them.
+  claimTokenHash String?
+  createdIp      String?
+  createdAt      DateTime @default(now())
+
+  @@index([ownerUserId])
+  @@index([purpose, createdAt])
+  @@map("video_asset")
+}
+
+model PlanAccessRule {
+  role String
+  plan String
+  feature String
+  enabled Boolean
+  updatedAt DateTime @updatedAt
+
+  @@id([role, plan, feature])
+  @@map("plan_access_rule")
+}
+
+// The checkout is created before fulfilment. Only a committed booking sets bookingRef.
+model TicketCheckout {
+  gateway String
+  orderId String
+  cartHash String
+  amount Decimal @db.Decimal(16, 2)
+  currency String
+  exchangeRate Float
+  bookingRef String? @unique
+  paymentId String?
+  createdAt DateTime @default(now())
+
+  @@id([gateway, orderId])
+  @@unique([gateway, paymentId])
+  @@map("ticket_checkout")
+}
+
+model TicketHold {
+  holdId String
+  ticketTypeId String
+  ticketType TicketType @relation(fields: [ticketTypeId], references: [id], onDelete: Cascade)
+  quantity Int
+  cartHash String
+  buyerHash String
+  expiresAt DateTime
+
+  @@id([holdId, ticketTypeId])
+  @@index([ticketTypeId, expiresAt])
+  @@index([buyerHash, expiresAt])
+  @@map("ticket_hold")
+}
+
+// ── Workshops module (Workshop.docx specification) ─────────────────
+
+model WorkshopProvider {
+  id                 String     @id @default(cuid())
+  userId             String     @unique
+  displayName        String
+  providerType       String     @default("individual")
+  designation        String?
+  bio                String?    @db.Text
+  profileImage       String?    @db.Text
+  contactEmail       String
+  contactPhone       String?
+  websiteUrl         String?
+  credentialsJson    String     @default("[]") @db.Text
+  payoutMethod       String     @default("bank_transfer")
+  payoutDetails      String?    @db.Text
+  verificationStatus String     @default("pending")
+  verifiedAt         DateTime?
+  verifiedById       String?
+  verificationNote   String?    @db.Text
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  workshops          Workshop[]
+
+  @@index([verificationStatus])
+  @@map("workshop_provider")
+}
+
+model Workshop {
+  id                     String                 @id @default(cuid())
+  slug                   String                 @unique
+  providerId             String
+  provider               WorkshopProvider       @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  organizerUserId        String
+  status                 String                 @default("draft")
+  title                  String
+  description            String                 @default("") @db.Text
+  learningObjectives     String                 @default("") @db.Text
+  whatYouWillLearn       String                 @default("") @db.Text
+  topicsCovered          String                 @default("") @db.Text
+  rulesAndRegulations    String                 @default("") @db.Text
+  category               String
+  subject                String                 @default("")
+  formatType             String                 @default("Master Class")
+  skillLevel             String                 @default("All Levels")
+  mode                   String                 @default("Online / Virtual")
+  targetAudience         String                 @default("all")
+  deliveryStyle          String                 @default("both")
+  prerequisiteRequired   Boolean                @default(false)
+  prerequisiteDetails    String?                @db.Text
+  coverImage             String?                @db.Text
+  promoMediaUrl          String?                @db.Text
+  galleryJson            String                 @default("[]") @db.Text
+  speakersJson           String                 @default("[]") @db.Text
+  minAge                 Int?
+  language               String                 @default("English")
+  instructorIsDelivering Boolean                @default(true)
+  hasGuestSpeakers       Boolean                @default(false)
+  hasAssignments         Boolean                @default(false)
+  hasFeedback            Boolean                @default(true)
+  hasQaSession           Boolean                @default(true)
+  hasRecordings          Boolean                @default(false)
+  hasLearningMaterials   Boolean                @default(false)
+  certificateIncluded    Boolean                @default(false)
+  certificateType        String                 @default("Certificate of Attendance")
+  certificateRule        String                 @default("attendance_complete")
+  minAttendancePct       Int                    @default(75)
+  authorizedSignature    String?
+  venueName              String?
+  venueAddress           String?                @db.Text
+  meetingLink            String?                @db.Text
+  timezone               String                 @default("Asia/Kolkata")
+  durationMinutes        Int                    @default(120)
+  startAt                DateTime?
+  endAt                  DateTime?
+  registrationCloseAt    DateTime?
+  currency               String                 @default("USD")
+  freeCommissionPct      Decimal                @default(0) @db.Decimal(5, 2)
+  paidCommissionPct      Decimal                @default(15) @db.Decimal(5, 2)
+  processingFeePct       Decimal                @default(3) @db.Decimal(5, 2)
+  processingFeeFixed     Decimal                @default(0.30) @db.Decimal(10, 2)
+  adminNote              String?                @db.Text
+  reviewedById           String?
+  reviewedAt             DateTime?
+  publishedAt            DateTime?
+  createdAt              DateTime               @default(now())
+  updatedAt              DateTime               @updatedAt
+  sessions               WorkshopSession[]
+  ticketTypes            WorkshopTicketType[]
+  discountCodes          WorkshopDiscountCode[]
+  bookings               WorkshopBooking[]
+  attendees              WorkshopAttendee[]
+  waitlistEntries        WorkshopWaitlist[]
+  certificates           WorkshopCertificate[]
+  reviews                WorkshopReview[]
+
+  @@index([status, targetAudience])
+  @@index([category, mode])
+  @@index([organizerUserId])
+  @@map("workshop")
+}
+
+model WorkshopSession {
+  id          String   @id @default(cuid())
+  workshopId  String
+  workshop    Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  title       String
+  description String?  @db.Text
+  startAt     DateTime
+  endAt       DateTime
+  meetingLink String?  @db.Text
+  venueNote   String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([workshopId, sortOrder])
+  @@map("workshop_session")
+}
+
+model WorkshopTicketType {
+  id            String            @id @default(cuid())
+  workshopId    String
+  workshop      Workshop          @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  name          String
+  description   String?           @db.Text
+  price         Decimal           @default(0) @db.Decimal(12, 2)
+  currency      String            @default("USD")
+  capacity      Int               @default(50)
+  maxPerBooking Int               @default(10)
+  allowTransfer Boolean           @default(false)
+  isGroupTier   Boolean           @default(false)
+  saleStartAt   DateTime?
+  saleEndAt     DateTime?
+  sortOrder     Int               @default(0)
+  createdAt     DateTime          @default(now())
+  bookings      WorkshopBooking[]
+
+  @@index([workshopId, sortOrder])
+  @@map("workshop_ticket_type")
+}
+
+model WorkshopDiscountCode {
+  id          String    @id @default(cuid())
+  workshopId  String
+  workshop    Workshop  @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  code        String
+  type        String    @default("percentage")
+  value       Decimal   @default(0) @db.Decimal(10, 2)
+  maxUses     Int?
+  currentUses Int       @default(0)
+  expiresAt   DateTime?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+
+  @@unique([workshopId, code])
+  @@map("workshop_discount_code")
+}
+
+model WorkshopBooking {
+  id                    String                @id @default(cuid())
+  ticketCode            String                @unique
+  workshopId            String
+  workshop              Workshop              @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  ticketTypeId          String
+  ticketType            WorkshopTicketType    @relation(fields: [ticketTypeId], references: [id], onDelete: Restrict)
+  userId                String?
+  attendeeName          String
+  attendeeEmail         String
+  attendeePhone         String?
+  country               String                @default("")
+  city                  String                @default("")
+  seats                 Int                   @default(1)
+  isGroupBooking        Boolean               @default(false)
+  additionalAnswersJson String                @default("{}") @db.Text
+  discountCode          String?
+  unitPrice             Decimal               @default(0) @db.Decimal(12, 2)
+  subtotal              Decimal               @default(0) @db.Decimal(12, 2)
+  discountAmount        Decimal               @default(0) @db.Decimal(12, 2)
+  platformCommission    Decimal               @default(0) @db.Decimal(12, 2)
+  processingFee         Decimal               @default(0) @db.Decimal(12, 2)
+  netProviderAmount     Decimal               @default(0) @db.Decimal(12, 2)
+  totalAmount           Decimal               @default(0) @db.Decimal(12, 2)
+  currency              String                @default("USD")
+  status                String                @default("confirmed")
+  paymentStatus         String                @default("free")
+  paymentRef            String?
+  emailVerified         Boolean               @default(false)
+  transferredToEmail    String?
+  refundReason          String?               @db.Text
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+  attendees             WorkshopAttendee[]
+  certificates          WorkshopCertificate[]
+
+  @@index([workshopId, status])
+  @@index([workshopId, attendeeEmail])
+  @@index([userId])
+  @@map("workshop_booking")
+}
+
+model WorkshopAttendee {
+  id                  String          @id @default(cuid())
+  bookingId           String
+  booking             WorkshopBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  workshopId          String
+  workshop            Workshop        @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  fullName            String
+  email               String
+  phone               String?
+  qrCode              String          @unique
+  checkedIn           Boolean         @default(false)
+  checkedInAt         DateTime?
+  sessionsAttended    Int             @default(0)
+  attendancePct       Int             @default(0)
+  assignmentSubmitted Boolean         @default(false)
+  instructorApproved  Boolean         @default(false)
+  assessmentPassed    Boolean         @default(false)
+  createdAt           DateTime        @default(now())
+
+  @@index([workshopId, checkedIn])
+  @@map("workshop_attendee")
+}
+
+model WorkshopWaitlist {
+  id           String    @id @default(cuid())
+  workshopId   String
+  workshop     Workshop  @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  ticketTypeId String?
+  fullName     String
+  email        String
+  seatsWanted  Int       @default(1)
+  notifiedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@unique([workshopId, email])
+  @@map("workshop_waitlist")
+}
+
+model WorkshopCertificate {
+  id                  String          @id @default(cuid())
+  certificateNumber   String          @unique
+  workshopId          String
+  workshop            Workshop        @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  bookingId           String
+  booking             WorkshopBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  attendeeId          String?
+  participantName     String
+  participantEmail    String
+  workshopTitle       String
+  providerName        String
+  workshopDateLabel   String
+  certificateType     String
+  authorizedSignature String?
+  issuedAt            DateTime        @default(now())
+  revokedAt           DateTime?
+
+  @@index([workshopId])
+  @@map("workshop_certificate")
+}
+
+model WorkshopReview {
+  id                 String   @id @default(cuid())
+  workshopId         String
+  workshop           Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  userId             String?
+  authorName         String
+  rating             Int
+  comment            String   @default("") @db.Text
+  isVerifiedAttendee Boolean  @default(false)
+  isHidden           Boolean  @default(false)
+  createdAt          DateTime @default(now())
+
+  @@index([workshopId, createdAt])
+  @@map("workshop_review")
+}

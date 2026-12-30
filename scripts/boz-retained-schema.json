@@ -1,0 +1,125 @@
+[
+  {
+    "kind": "columns",
+    "key": "creator_profile.languages",
+    "old": {
+      "udt_name": "_text",
+      "is_nullable": "NO",
+      "column_default": "ARRAY[]::text[]"
+    },
+    "expected": {
+      "udt_name": "_text",
+      "is_nullable": "YES",
+      "column_default": "ARRAY[]::text[]"
+    }
+  },
+  {
+    "kind": "columns",
+    "key": "festival_category.deadlineIds",
+    "old": {
+      "udt_name": "_text",
+      "is_nullable": "NO",
+      "column_default": "'{}'::text[]"
+    },
+    "expected": {
+      "udt_name": "_text",
+      "is_nullable": "YES",
+      "column_default": "ARRAY[]::text[]"
+    }
+  },
+  {
+    "kind": "columns",
+    "key": "membership_subscription.remindersSent",
+    "old": {
+      "udt_name": "_text",
+      "is_nullable": "NO",
+      "column_default": "ARRAY[]::text[]"
+    },
+    "expected": {
+      "udt_name": "_text",
+      "is_nullable": "YES",
+      "column_default": "ARRAY[]::text[]"
+    }
+  },
+  {
+    "kind": "columns",
+    "key": "screening_playlist_item.vimeoLink",
+    "old": {
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    }
+  },
+  {
+    "kind": "columns",
+    "key": "screening_playlist_item.vimeoUri",
+    "old": {
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    }
+  },
+  {
+    "kind": "indexes",
+    "key": "announcement.announcement_createdBy_idx",
+    "old": {
+      "indexdef": "CREATE INDEX \"announcement_createdBy_idx\" ON public.announcement USING btree (\"createdBy\")"
+    }
+  },
+  {
+    "kind": "indexes",
+    "key": "announcement.announcement_startAt_endAt_idx",
+    "old": {
+      "indexdef": "CREATE INDEX \"announcement_startAt_endAt_idx\" ON public.announcement USING btree (\"startAt\", \"endAt\")"
+    }
+  },
+  {
+    "kind": "indexes",
+    "key": "feedback.feedback_userId_idx",
+    "old": {
+      "indexdef": "CREATE INDEX \"feedback_userId_idx\" ON public.feedback USING btree (\"userId\")"
+    }
+  },
+  {
+    "kind": "indexes",
+    "key": "notification.notification_senderId_idx",
+    "old": {
+      "indexdef": "CREATE INDEX \"notification_senderId_idx\" ON public.notification USING btree (\"senderId\")"
+    }
+  },
+  {
+    "kind": "indexes",
+    "key": "project_category_option.project_category_option_name_key",
+    "old": {
+      "indexdef": "CREATE UNIQUE INDEX project_category_option_name_key ON public.project_category_option USING btree (name)"
+    }
+  },
+  {
+    "kind": "indexes",
+    "key": "project_genre_option.project_genre_option_name_key",
+    "old": {
+      "indexdef": "CREATE UNIQUE INDEX project_genre_option_name_key ON public.project_genre_option USING btree (name)"
+    }
+  },
+  {
+    "kind": "indexes",
+    "key": "refund_request.refund_request_entity_in_flight_key",
+    "old": {
+      "indexdef": "CREATE UNIQUE INDEX refund_request_entity_in_flight_key ON public.refund_request USING btree (\"entityType\", \"entityId\") WHERE (status = ANY (ARRAY['pending_organizer'::text, 'pending_admin'::text, 'processing'::text, 'failed'::text]))"
+    }
+  },
+  {
+    "kind": "indexes",
+    "key": "screening_playlist.screening_playlist_festivalId_idx",
+    "old": {
+      "indexdef": "CREATE INDEX \"screening_playlist_festivalId_idx\" ON public.screening_playlist USING btree (\"festivalId\")"
+    }
+  },
+  {
+    "kind": "indexes",
+    "key": "screening_playlist_item.screening_playlist_item_playlistId_idx",
+    "old": {
+      "indexdef": "CREATE INDEX \"screening_playlist_item_playlistId_idx\" ON public.screening_playlist_item USING btree (\"playlistId\")"
+    }
+  }
+]

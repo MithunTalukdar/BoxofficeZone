@@ -1,0 +1,853 @@
+[
+  {
+    "template": "/",
+    "path": "/",
+    "errors": [
+      [
+        500,
+        "/api/v1/membership-badges"
+      ]
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started FESTIVALS, CONTESTS & LIVE EVENTS Find your next stage. Discover festivals, book tick",
+    "url": "/",
+    "timing": {
+      "cls": 0,
+      "lcp": 1048,
+      "fcp": 1048,
+      "dom": 61
+    }
+  },
+  {
+    "template": "/festivals",
+    "path": "/festivals",
+    "errors": [
+      [
+        500,
+        "/api/v1/membership-badges"
+      ]
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started Explore Festival Zones Discover thousands of film festivals, screenwriting contests, ",
+    "url": "/festivals",
+    "timing": {
+      "cls": 0.015093524948559672,
+      "lcp": 172,
+      "fcp": 172,
+      "dom": 140
+    }
+  },
+  {
+    "template": "/tickets",
+    "path": "/tickets",
+    "errors": [
+      [
+        500,
+        "/api/v1/membership-badges"
+      ]
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started Open BoxOffice Tickets Browse verified festival ticket listings from our catalog, com",
+    "url": "/tickets",
+    "timing": {
+      "cls": 0.013382323816872429,
+      "lcp": 460,
+      "fcp": 240,
+      "dom": 190
+    }
+  },
+  {
+    "template": "/projects",
+    "path": "/projects",
+    "errors": [
+      [
+        500,
+        "/api/v1/project-types"
+      ],
+      [
+        500,
+        "/api/v1/project-types"
+      ],
+      [
+        500,
+        "/api/v1/membership-badges"
+      ]
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started Explore Project Zones Discover thousands of films, documentaries, animations and crea",
+    "url": "/projects",
+    "timing": {
+      "cls": 0.000027744271235210907,
+      "lcp": 316,
+      "fcp": 316,
+      "dom": 177
+    }
+  },
+  {
+    "template": "/terms",
+    "path": "/terms",
+    "errors": [],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started BOXOFFICEZONE AGREEMENTS Legal & Policy Hub Find all rules, conditions, and data hand",
+    "url": "/terms",
+    "timing": {
+      "cls": 0,
+      "lcp": 728,
+      "fcp": 548,
+      "dom": 515
+    }
+  },
+  {
+    "template": "/how-it-works",
+    "path": "/how-it-works",
+    "errors": [],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started WhereFestivals, Creators&Audiences Connect. BoxOfficeZone is the living, breathing ec",
+    "url": "/how-it-works",
+    "timing": {
+      "cls": 0,
+      "lcp": 836,
+      "fcp": 356,
+      "dom": 368
+    }
+  },
+  {
+    "template": "/cart",
+    "path": "/cart",
+    "errors": [
+      [
+        401,
+        "/api/v1/creator/profile"
+      ],
+      [
+        500,
+        "/api/v1/festivals/cart-suggestions"
+      ]
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started Your Cart Review your festival submissions before checkout. Your cart is empty Browse",
+    "url": "/cart",
+    "timing": {
+      "cls": 0.059680203661506566,
+      "lcp": 608,
+      "fcp": 456,
+      "dom": 438
+    }
+  },
+  {
+    "template": "/account/recover",
+    "path": "/account/recover",
+    "errors": [],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started Recover your account Open the recovery link from the email we sent you when you asked",
+    "url": "/account/recover",
+    "timing": {
+      "cls": 0,
+      "lcp": 160,
+      "fcp": 160,
+      "dom": 137
+    }
+  },
+  {
+    "template": "/reset-password",
+    "path": "/reset-password",
+    "errors": [],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started Set Your Password Choose a password to finish securing your account. This link is inv",
+    "url": "/reset-password",
+    "timing": {
+      "cls": 0,
+      "lcp": 164,
+      "fcp": 164,
+      "dom": 115
+    }
+  },
+  {
+    "template": "/account",
+    "path": "/account",
+    "errors": [],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started Sign in to see your roles Go Home BoxOfficeZone Discover festivals, submit your work ",
+    "url": "/account",
+    "timing": {
+      "cls": 0,
+      "lcp": 812,
+      "fcp": 624,
+      "dom": 701
+    }
+  },
+  {
+    "template": "/admin",
+    "path": "/admin",
+    "errors": [
+      [
+        500,
+        "/api/v1/membership-badges"
+      ]
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "LOADING BOXOFFICEZONE",
+    "url": "/",
+    "timing": {
+      "cls": 0,
+      "lcp": 288,
+      "fcp": 288,
+      "dom": 277
+    }
+  },
+  {
+    "template": "/art-craft-exhibition",
+    "path": "/art-craft-exhibition",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/art-craft-exhibition",
+    "timing": {
+      "cls": 0,
+      "lcp": 356,
+      "fcp": 244,
+      "dom": 237
+    }
+  },
+  {
+    "template": "/creative-services",
+    "path": "/creative-services",
+    "errors": [],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started CREATIVE SERVICES Get Your Own Design. Box Office Zone builds complete visual identit",
+    "url": "/creative-services",
+    "timing": {
+      "cls": 0,
+      "lcp": 212,
+      "fcp": 212,
+      "dom": 178
+    }
+  },
+  {
+    "template": "/creator-dashboard",
+    "path": "/creator-dashboard",
+    "errors": [
+      [
+        401,
+        "/api/v1/creator/membership"
+      ],
+      [
+        401,
+        "/api/v1/account/context"
+      ],
+      [
+        401,
+        "/api/v1/notifications"
+      ],
+      [
+        401,
+        "/api/v1/support/tickets"
+      ],
+      [
+        401,
+        "/api/v1/download-requests"
+      ],
+      [
+        401,
+        "/api/v1/submissions/laurels"
+      ],
+      [
+        401,
+        "/api/v1/reviews/me"
+      ],
+      [
+        500,
+        "/api/v1/membership-badges"
+      ]
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "LOADING BOXOFFICEZONE",
+    "url": "/",
+    "timing": {
+      "cls": 0,
+      "lcp": 652,
+      "fcp": 624,
+      "dom": 375
+    }
+  },
+  {
+    "template": "/creators/[username]",
+    "path": "/creators/1",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/creators/1",
+    "timing": {
+      "cls": 0,
+      "lcp": 204,
+      "fcp": 144,
+      "dom": 128
+    }
+  },
+  {
+    "template": "/creators/[username]/login",
+    "path": "/creators/1/login",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/creators/1/login",
+    "timing": {
+      "cls": 0,
+      "lcp": 176,
+      "fcp": 72,
+      "dom": 62
+    }
+  },
+  {
+    "template": "/dance-festival",
+    "path": "/dance-festival",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/dance-festival",
+    "timing": {
+      "cls": 0,
+      "lcp": 128,
+      "fcp": 64,
+      "dom": 47
+    }
+  },
+  {
+    "template": "/drama-festivals",
+    "path": "/drama-festivals",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/drama-festivals",
+    "timing": {
+      "cls": 0,
+      "lcp": 152,
+      "fcp": 76,
+      "dom": 60
+    }
+  },
+  {
+    "template": "/event-prospectus",
+    "path": "/event-prospectus",
+    "errors": [],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started EVENT PROSPECTUS Everything a creator needs to know, before they submit. Every festiv",
+    "url": "/event-prospectus",
+    "timing": {
+      "cls": 0,
+      "lcp": 108,
+      "fcp": 108,
+      "dom": 79
+    }
+  },
+  {
+    "template": "/festivals/[slug]",
+    "path": "/festivals/1",
+    "errors": [
+      [
+        500,
+        "/api/v1/membership-badges"
+      ],
+      [
+        500,
+        "/api/v1/review-criteria"
+      ]
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started Home / Festivals / Tribeca Film Festival Verified NEW PREMIUM SPONSORED Tribeca Film ",
+    "url": "/festivals/1",
+    "timing": {
+      "cls": 0,
+      "lcp": 360,
+      "fcp": 96,
+      "dom": 113
+    }
+  },
+  {
+    "template": "/festivals/[slug]/login",
+    "path": "/festivals/1/login",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/festivals/1/login",
+    "timing": {
+      "cls": 0,
+      "lcp": 1604,
+      "fcp": 1224,
+      "dom": 1198
+    }
+  },
+  {
+    "template": "/festivals/[slug]/ticket/[id]",
+    "path": "/festivals/1/ticket/1",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/festivals/1/ticket/1",
+    "timing": {
+      "cls": 0,
+      "lcp": 264,
+      "fcp": 108,
+      "dom": 118
+    }
+  },
+  {
+    "template": "/festivals/[slug]/vote-results",
+    "path": "/festivals/1/vote-results",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/festivals/1/vote-results",
+    "timing": {
+      "cls": 0,
+      "lcp": 296,
+      "fcp": 172,
+      "dom": 184
+    }
+  },
+  {
+    "template": "/festivals/[slug]/vote/[ticketId]",
+    "path": "/festivals/1/vote/1",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/festivals/1/vote/1",
+    "timing": {
+      "cls": 0,
+      "lcp": 260,
+      "fcp": 128,
+      "dom": 139
+    }
+  },
+  {
+    "template": "/festivals/[slug]/watch/playlist/[playlistId]",
+    "path": "/festivals/1/watch/playlist/1",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/festivals/1/watch/playlist/1",
+    "timing": {
+      "cls": 0,
+      "lcp": 272,
+      "fcp": 104,
+      "dom": 118
+    }
+  },
+  {
+    "template": "/festivals/checkout",
+    "path": "/festivals/checkout",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/festivals/checkout",
+    "timing": {
+      "cls": 0,
+      "lcp": 280,
+      "fcp": 132,
+      "dom": 130
+    }
+  },
+  {
+    "template": "/festivals/submission-checkout",
+    "path": "/festivals/submission-checkout",
+    "errors": [
+      [
+        401,
+        "/api/v1/creator/profile"
+      ],
+      [
+        500,
+        "/api/v1/public/protection-fee"
+      ],
+      [
+        401,
+        "/api/v1/creator/profile"
+      ],
+      [
+        500,
+        "/api/v1/festivals/cart-suggestions"
+      ]
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started Your Cart Review your festival submissions before checkout. Your cart is empty Browse",
+    "url": "/cart",
+    "timing": {
+      "cls": 0.059680203661506566,
+      "lcp": 504,
+      "fcp": 192,
+      "dom": 172
+    }
+  },
+  {
+    "template": "/film-festivals",
+    "path": "/film-festivals",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/film-festivals",
+    "timing": {
+      "cls": 0,
+      "lcp": 156,
+      "fcp": 76,
+      "dom": 63
+    }
+  },
+  {
+    "template": "/judge-dashboard",
+    "path": "/judge-dashboard",
+    "errors": [
+      [
+        500,
+        "/api/v1/membership-badges"
+      ]
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started FESTIVALS, CONTESTS & LIVE EVENTS Find your next stage. Discover festivals, book tick",
+    "url": "/",
+    "timing": {
+      "cls": 0,
+      "lcp": 704,
+      "fcp": 108,
+      "dom": 92
+    }
+  },
+  {
+    "template": "/marketing",
+    "path": "/marketing",
+    "errors": [],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started VISIBILITY & GROWTH PLATFORM Grow With BoxOfficeZone. Powerful visibility and promoti",
+    "url": "/marketing",
+    "timing": {
+      "cls": 0,
+      "lcp": 308,
+      "fcp": 308,
+      "dom": 350
+    }
+  },
+  {
+    "template": "/music-contests",
+    "path": "/music-contests",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/music-contests",
+    "timing": {
+      "cls": 0,
+      "lcp": 176,
+      "fcp": 164,
+      "dom": 79
+    }
+  },
+  {
+    "template": "/news",
+    "path": "/news",
+    "errors": [],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started FROM THE BLOG Latest News Updates, guides, and stories from the BoxOfficeZone team. A",
+    "url": "/news",
+    "timing": {
+      "cls": 0,
+      "lcp": 108,
+      "fcp": 108,
+      "dom": 91
+    }
+  },
+  {
+    "template": "/news/[slug]",
+    "path": "/news/1",
+    "errors": [],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started 404 This page took an early exit. The page you're looking for doesn't exist, was move",
+    "url": "/news/1",
+    "timing": {
+      "cls": 0,
+      "lcp": 564,
+      "fcp": 352,
+      "dom": 345
+    }
+  },
+  {
+    "template": "/online-festival",
+    "path": "/online-festival",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/online-festival",
+    "timing": {
+      "cls": 0,
+      "lcp": 500,
+      "fcp": 412,
+      "dom": 414
+    }
+  },
+  {
+    "template": "/organizer-dashboard",
+    "path": "/organizer-dashboard",
+    "errors": [
+      [
+        401,
+        "/api/v1/account/context"
+      ],
+      [
+        401,
+        "/api/v1/organizer/festival-identity"
+      ],
+      [
+        401,
+        "/api/v1/notifications"
+      ],
+      [
+        401,
+        "/api/v1/organizer/profile"
+      ],
+      [
+        401,
+        "/api/v1/organizer/membership"
+      ],
+      [
+        401,
+        "/api/v1/support/tickets"
+      ],
+      [
+        401,
+        "/api/v1/organizer/submissions/new-count"
+      ],
+      [
+        401,
+        "/api/v1/organizer/tickets/pending-cancellations-count"
+      ],
+      [
+        500,
+        "/api/v1/membership-badges"
+      ]
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "LOADING BOXOFFICEZONE",
+    "url": "/",
+    "timing": {
+      "cls": 0,
+      "lcp": 572,
+      "fcp": 292,
+      "dom": 287
+    }
+  },
+  {
+    "template": "/photography-contests",
+    "path": "/photography-contests",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/photography-contests",
+    "timing": {
+      "cls": 0,
+      "lcp": 168,
+      "fcp": 112,
+      "dom": 91
+    }
+  },
+  {
+    "template": "/projects/[slug]",
+    "path": "/projects/1",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/projects/1",
+    "timing": {
+      "cls": 0,
+      "lcp": 180,
+      "fcp": 96,
+      "dom": 80
+    }
+  },
+  {
+    "template": "/projects/upload",
+    "path": "/projects/upload",
+    "errors": [
+      [
+        500,
+        "/api/v1/project-types"
+      ]
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started Add Your Project Take the first step to launch your creative work. Complete these qui",
+    "url": "/projects/upload",
+    "timing": {
+      "cls": 0,
+      "lcp": 184,
+      "fcp": 184,
+      "dom": 126
+    }
+  },
+  {
+    "template": "/refund-request",
+    "path": "/refund-request",
+    "errors": [],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started Invalid Link This refund request link is missing information or malformed. Please use",
+    "url": "/refund-request",
+    "timing": {
+      "cls": 0,
+      "lcp": 296,
+      "fcp": 296,
+      "dom": 123
+    }
+  },
+  {
+    "template": "/script-contests",
+    "path": "/script-contests",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/script-contests",
+    "timing": {
+      "cls": 0,
+      "lcp": 160,
+      "fcp": 68,
+      "dom": 70
+    }
+  },
+  {
+    "template": "/testimonials",
+    "path": "/testimonials",
+    "errors": [],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started SUCCESS STORIES Stories of Global Creators From independent animators to landmark fes",
+    "url": "/testimonials",
+    "timing": {
+      "cls": 0,
+      "lcp": 292,
+      "fcp": 164,
+      "dom": 141
+    }
+  },
+  {
+    "template": "/tickets/[slug]",
+    "path": "/tickets/1",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/tickets/1",
+    "timing": {
+      "cls": 0,
+      "lcp": 176,
+      "fcp": 124,
+      "dom": 100
+    }
+  },
+  {
+    "template": "/workshops",
+    "path": "/workshops",
+    "errors": [
+      "Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid "
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BOXOFFICEZONE We couldn’t load this page Check your connection or try again in a moment. Try again Return home",
+    "url": "/workshops",
+    "timing": {
+      "cls": 0,
+      "lcp": 136,
+      "fcp": 60,
+      "dom": 60
+    }
+  },
+  {
+    "template": "/missing-page",
+    "path": "/missing-page",
+    "errors": [
+      [
+        404,
+        "/missing-page"
+      ]
+    ],
+    "overflow": [],
+    "status": 404,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started 404 This page took an early exit. The page you're looking for doesn't exist, was move",
+    "url": "/missing-page",
+    "timing": {
+      "cls": 0,
+      "lcp": 88,
+      "fcp": 88,
+      "dom": 74
+    }
+  }
+]

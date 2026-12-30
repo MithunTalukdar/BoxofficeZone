@@ -1,0 +1,56 @@
+export type NewsItem = {
+  id: number;
+  newsName: string;
+  publisherName: string;
+  thumbnailUrl: string;
+  newsUrl: string;
+};
+
+export type OrgNavSection =
+  | "dashboard"
+  | "alerts"
+  | "submissions"
+  | "discount-waiver"
+  | "manage-judges"
+  | "role-management"
+  | "laurel-creator"
+  | "ad-creator"
+  | "certificate-creator"
+  | "publish-results"
+  | "submission-branding"
+  | "marketing"
+  | "manage-festivals"
+  | "my-tickets"
+  | "box-office"
+  | "edit-profile"
+  | "manage-tickets"
+  | "manage-attendees"
+  | "notifications"
+  | "finance-overview"
+  | "transactions"
+  | "expenses"
+  | "payouts"
+  | "refunds"
+  | "add-transaction"
+  | "accounts-setup"
+  | "api-webhooks"
+  | "integration"
+  | "reports"
+  | "reviews"
+  | "design-services"
+  | "workshops"
+  | "help-center"
+  | "festival-email"
+  | "ticket-setup"
+  | "judges-staff-email"
+  | "account-settings"
+  | "upgrade"
+  | "upgrade-checkout"
+  | "invite-credits-checkout"
+  | "support"
+  | "wishlist"
+  | "my-festivals"
+  | "online-screening"
+  | "manage-voting"
+  | "download-approvals"
+  | "festival-history";

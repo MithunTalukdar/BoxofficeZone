@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BoxOfficeZone design review</title>
+<style>
+:root{color-scheme:dark;font:16px/1.6 system-ui,sans-serif;background:#080b16;color:#f8faff}
+body{margin:auto;max-width:1660px;padding:3vw;background:radial-gradient(ellipse at 80% 10%,#7135e621,transparent 55%)}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+b{color:#c6aaff;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+h1{font-size:clamp(32px,4vw,58px);letter-spacing:-.055em;line-height:1.15;margin:.15em 0}
+p,small{color:#bbc4dd}
+label{display:grid;font-size:13px;gap:4px;color:#becbe6}
+select{font:inherit;font-size:15px;color:white;background:#192136;padding:12px;border-radius:12px;border:1px solid #425070}
+nav,.images{display:flex;flex-wrap:wrap;gap:18px}
+figure{flex:1;min-width:min(100%,360px);margin:0}
+figcaption{margin-bottom:10px;color:#d4c2ff;font-weight:650}
+img{display:block;border-radius:15px;width:100%;height:auto;box-shadow:0 0 0 1px #38405c}
+.mobile{max-width:850px;margin:auto}
+section{margin:36px auto}
+a{color:#c6aaff}
+:focus-visible{outline:3px solid #c6aaff;outline-offset:4px}
+#extras{display:flex;flex-wrap:wrap;gap:12px 24px}
+</style>
+</head>
+<body>
+<header>
+<div><b>BoxOfficeZone</b><h1>Design review</h1></div>
+<nav aria-label="Screenshot options">
+<label>Page<select id="page"></select></label>
+<label>Screen<select id="width"><option value="1440">Desktop</option><option value="375">Mobile</option></select></label>
+<label>Redesign<select id="theme"><option>Light</option><option>Dark</option></select></label>
+</nav>
+</header>
+<p>Choose a page, screen size and theme. Open either image for the original capture. The baseline uses the previous default theme.</p>
+<section aria-live="polite" class="images"></section>
+<h2>Interaction checks</h2>
+<div id="extras"></div>
+<p>Ticket selection captures use isolated test inputs. No bookings or payments were submitted.</p>
+<script>
+const screens = {
+home:"Home",festivals:"Festivals",tickets:"Tickets",projects:"Projects",cart:"Cart",
+"how-it-works":"How it works",terms:"Terms","festivals-1":"Festival detail",
+"account-recover":"Account recovery","reset-password":"Password reset",
+"film-festivals":"Film festivals","festivals-checkout":"Checkout unavailable","missing-page":"Page not found"
+};
+const control=id=>document.getElementById(id);
+for(const [id,title] of Object.entries(screens)) control("page").add(new Option(title,id));
+const show=()=>{
+ const key=control("page").value, w=control("width").value, theme=control("theme").value;
+ const box=document.querySelector(".images");
+ box.replaceChildren();box.classList.toggle("mobile",w==="375");
+ function insert(label,src){
+   const frame=document.createElement("figure"), link=document.createElement("a"), caption=document.createElement("figcaption"), img=new Image();
+   caption.textContent=label;link.href=src;img.alt=screens[key]+" · "+label;img.src=src;
+   link.append(img);frame.append(caption,link);box.append(frame);
+ }
+ if(Object.keys(screens).indexOf(key)<7)insert("Before","before-"+key+w+".jpg");
+ insert("After · "+theme,"after-"+theme.toLowerCase()+"-"+key+w+".jpg");
+};
+document.querySelector("nav").onchange=show;show();
+for(const [id,name] of Object.entries({"signup-dropdown":"Role menu","login":"Sign in","organizer-signup":"Organizer signup","mobile-nav":"Mobile navigation","mobile-filters":"Mobile filters","posters":"Festival posters","test-tickets-light1440":"Ticket selection · Desktop","test-tickets-dark375":"Ticket selection · Mobile"})){
+ const a=document.createElement("a");a.href=id+".jpg";a.textContent=name;control("extras").append(a);
+}
+</script>
+</body>
+</html>

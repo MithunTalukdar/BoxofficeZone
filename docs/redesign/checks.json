@@ -1,0 +1,54 @@
+[
+  {
+    "name": "System dark",
+    "ok": true
+  },
+  {
+    "name": "Festival slider",
+    "ok": true
+  },
+  {
+    "name": "Manual light persisted",
+    "ok": true
+  },
+  {
+    "name": "Keyboard dialog focus",
+    "ok": true
+  },
+  {
+    "name": "Escape closes dialog",
+    "ok": true
+  },
+  {
+    "name": "Organizer registration",
+    "ok": true
+  },
+  {
+    "name": "Mobile drawer opens",
+    "ok": true
+  },
+  {
+    "name": "Drawer escape",
+    "ok": true
+  },
+  {
+    "name": "Homepage search and event type",
+    "ok": true
+  },
+  {
+    "name": "Empty results",
+    "ok": true
+  },
+  {
+    "name": "Detail booking action",
+    "ok": true
+  },
+  {
+    "name": "Failed catalog recovery UI",
+    "ok": true
+  },
+  {
+    "name": "Failed catalog retry",
+    "ok": true
+  }
+]

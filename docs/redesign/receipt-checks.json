@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Production styles",
+    "ok": true
+  },
+  {
+    "name": "Receipt details",
+    "ok": true
+  },
+  {
+    "name": "light receipt layout across 9 widths",
+    "ok": true
+  },
+  {
+    "name": "dark receipt layout across 9 widths",
+    "ok": true
+  },
+  {
+    "name": "Mobile amount stays together",
+    "ok": true
+  },
+  {
+    "name": "Receipt download",
+    "ok": true
+  }
+]

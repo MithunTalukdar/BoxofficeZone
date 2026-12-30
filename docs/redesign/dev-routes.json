@@ -1,0 +1,191 @@
+[
+  {
+    "template": "/",
+    "path": "/",
+    "errors": [],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started FESTIVALS, CONTESTS & LIVE EVENTS Find your next stage. Discover festivals, book tick",
+    "url": "/",
+    "timing": {
+      "cls": 0.00005477347668306328,
+      "lcp": 4840,
+      "fcp": 3732,
+      "dom": 3733
+    },
+    "exception": "page.screenshot: Timeout 8000ms exceeded.\nCall log:\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m  - waiting for fonts to loa"
+  },
+  {
+    "template": "/festivals",
+    "path": "/festivals",
+    "errors": [
+      "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patche"
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started Explore Festival Zones Discover thousands of film festivals, screenwriting contests, ",
+    "url": "/festivals",
+    "timing": {
+      "cls": 0,
+      "lcp": 1840,
+      "fcp": 1840,
+      "dom": 1759
+    }
+  },
+  {
+    "template": "/tickets",
+    "path": "/tickets",
+    "errors": [
+      [
+        500,
+        "/api/v1/sponsorship-slots"
+      ],
+      [
+        500,
+        "/api/v1/sponsorship-slots"
+      ],
+      [
+        500,
+        "/api/v1/sponsorship-slots"
+      ],
+      [
+        500,
+        "/api/v1/sponsorship-slots"
+      ],
+      "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patche"
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started Open BoxOffice Tickets Browse verified festival ticket listings from our catalog, com",
+    "url": "/tickets",
+    "timing": {
+      "cls": 0,
+      "lcp": 11800,
+      "fcp": 11728,
+      "dom": 11629
+    },
+    "themeIssue": true
+  },
+  {
+    "template": "/how-it-works",
+    "path": "/how-it-works",
+    "errors": [
+      [
+        500,
+        "/api/v1/sponsorship-slots"
+      ],
+      [
+        500,
+        "/api/v1/sponsorship-slots"
+      ]
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started WhereFestivals, Creators&Audiences Connect. BoxOfficeZone is the living, breathing ec",
+    "url": "/how-it-works",
+    "timing": {
+      "cls": 0,
+      "lcp": 41676,
+      "fcp": 41112,
+      "dom": 41113
+    }
+  },
+  {
+    "template": "/cart",
+    "path": "/cart",
+    "errors": [],
+    "overflow": [],
+    "status": 200,
+    "exception": "locator.innerText: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('body')\u001b[22m\n"
+  },
+  {
+    "template": "/projects",
+    "path": "/projects",
+    "errors": [
+      [
+        401,
+        "/api/v1/creator/profile"
+      ]
+    ],
+    "overflow": [],
+    "exception": "page.goto: net::ERR_CONNECTION_RESET at http://localhost:3000/projects\nCall log:\n\u001b[2m  - navigating to \"http://localhost"
+  },
+  {
+    "template": "/terms",
+    "path": "/terms",
+    "errors": [
+      "Failed to read the 'sessionStorage' property from 'Window': Access is denied for this document.",
+      [
+        401,
+        "/api/v1/creator/profile"
+      ]
+    ],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started BOXOFFICEZONE AGREEMENTS Legal & Policy Hub Find all rules, conditions, and data hand",
+    "url": "/terms",
+    "timing": {
+      "cls": 0,
+      "lcp": 22316,
+      "fcp": 20916,
+      "dom": 20784
+    }
+  },
+  {
+    "template": "/reset-password",
+    "path": "/reset-password",
+    "errors": [],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started Set Your Password Choose a password to finish securing your account. This link is inv",
+    "url": "/reset-password",
+    "timing": {
+      "cls": 0,
+      "lcp": 7404,
+      "fcp": 7404,
+      "dom": 7270
+    }
+  },
+  {
+    "template": "/account/recover",
+    "path": "/account/recover",
+    "errors": [],
+    "overflow": [],
+    "status": 200,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started Recover your account Open the recovery link from the email we sent you when you asked",
+    "url": "/account/recover",
+    "timing": {
+      "cls": 0,
+      "lcp": 17288,
+      "fcp": 16992,
+      "dom": 17052
+    }
+  },
+  {
+    "template": "/festivals/[slug]",
+    "path": "/festivals/1",
+    "errors": [],
+    "overflow": [],
+    "exception": "page.goto: Timeout 90000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/festivals/1\", waiting until "
+  },
+  {
+    "template": "/missing-page",
+    "path": "/missing-page",
+    "errors": [
+      [
+        404,
+        "/missing-page"
+      ]
+    ],
+    "overflow": [],
+    "status": 404,
+    "heading": "BoxOfficeZone How It Works Festivals Tickets Add Project EN Sign In Get started 404 This page took an early exit. The page you're looking for doesn't exist, was move",
+    "url": "/missing-page",
+    "timing": {
+      "cls": 0,
+      "lcp": 3776,
+      "fcp": 3776,
+      "dom": 3733
+    }
+  }
+]
