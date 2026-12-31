@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/auth";
 import { logActivity } from "@/lib/activity-log";
 import { AUTO_WITHDRAW_THRESHOLD, getCreatorAvailableBalance, snapshotCreatorPayoutDestination } from "@/lib/server/creator-payouts";
+import { getPayoutMethodExtras } from "@/lib/server/payout-method-extras";
 
 // Monthly sweep for creators on the "auto" payout preference: once their
 // available wallet balance crosses AUTO_WITHDRAW_THRESHOLD, a withdrawal
@@ -24,6 +25,7 @@ export async function runCreatorAutoWithdrawSweep(): Promise<{ checked: number; 
     const { available } = await getCreatorAvailableBalance(settings.userId);
     if (available < AUTO_WITHDRAW_THRESHOLD) continue;
 
+    const extras = await getPayoutMethodExtras("creator", settings.userId);
     const autoRequest = await prisma.creatorPayoutRequest.create({
       data: {
         creatorId: settings.userId,
@@ -33,7 +35,7 @@ export async function runCreatorAutoWithdrawSweep(): Promise<{ checked: number; 
         feeAmount: 0,
         netAmount: available,
         method: settings.method,
-        destinationSnapshot: snapshotCreatorPayoutDestination(settings),
+        destinationSnapshot: snapshotCreatorPayoutDestination(settings, extras),
       },
     });
     await logActivity(prisma, {

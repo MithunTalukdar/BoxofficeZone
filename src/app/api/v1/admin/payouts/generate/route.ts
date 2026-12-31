@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/auth";
 import { requireChannelPermission } from "@/lib/admin-auth";
 import { claimUnclaimedRevenue, linkClaimToPayout, PayoutRateUnavailableError, snapshotPayoutDestination } from "@/lib/server/payouts";
+import { getPayoutMethodExtras } from "@/lib/server/payout-method-extras";
 
 const bodySchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("monthly"), periodLabel: z.string().regex(/^\d{4}-\d{2}$/) }),
@@ -88,7 +89,7 @@ export async function POST(req: Request) {
         grossAmount: claim.claimedAmount,
         netAmount: claim.claimedAmount,
         method: settings.method,
-        destinationSnapshot: snapshotPayoutDestination(settings),
+        destinationSnapshot: snapshotPayoutDestination(settings, await getPayoutMethodExtras("organizer", c.organizerId)),
       },
     });
     await linkClaimToPayout(payout.id, claim);

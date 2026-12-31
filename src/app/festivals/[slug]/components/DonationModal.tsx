@@ -7,6 +7,7 @@ import { pageDictionaries } from "@/lib/i18n/pages/festivalDetail";
 import { useUser } from "@/context/UserContext";
 import PayPalPayButton from "@/components/PayPalPayButton";
 import RazorpayPayButton, { type RazorpayApproval } from "@/components/RazorpayPayButton";
+import ExtraGatewayButtons from "@/components/payments/ExtraGatewayButtons";
 import { getCurrencySymbol, formatMoney } from "@/lib/currency";
 import { CURRENCY_CHANGED_EVENT } from "@/lib/display-currency";
 
@@ -493,6 +494,24 @@ export default function DonationModal({ fest, open, onClose }: { fest: Festival;
                   <><IconCheckSmall /> Donate {fmt(amount)}</>
                 )}
               </button>
+            )}
+            {step !== "amount" && (
+              <div className="mt-3">
+                <ExtraGatewayButtons
+                  compact
+                  flow="donation"
+                  amountLabel={fmt(amount)}
+                  returnPath={`/festivals/${fest.slug}`}
+                  disabled={submitting || !validAmount}
+                  onError={(msg) => setError(msg)}
+                  payload={{
+                    festivalId: fest.id,
+                    amount,
+                    message: message || undefined,
+                    checkoutCurrency: curCtx.visitorCurrency,
+                  }}
+                />
+              </div>
             )}
           </div>
         )}

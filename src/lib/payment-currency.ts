@@ -6,7 +6,7 @@
 //  - "Pay Later" (wallet) is a USD ledger entry, so it is USD too.
 //  - A region whose currency we don't support at all (e.g. Bangladesh) already resolves to USD before
 //    this point — see currencyForCountry in src/lib/currency.ts.
-export type PaymentGateway = "razorpay" | "paypal" | "wallet";
+export type PaymentGateway = "razorpay" | "paypal" | "stripe" | "cashfree" | "card" | "wallet";
 
 export function currencyForGateway(regionCurrency: string, gateway: PaymentGateway | string | null | undefined): string {
   return gateway === "paypal" || gateway === "wallet" ? "USD" : regionCurrency;

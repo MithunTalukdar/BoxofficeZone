@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/auth";
 import { requireChannelPermission } from "@/lib/admin-auth";
 import { getOrganizerAvailableBalance } from "@/lib/server/organizer-transactions";
+import { getPayoutMethodExtras, mergePayoutSettingsWithExtras } from "@/lib/server/payout-method-extras";
 
 // A single organizer's full payout profile — their saved payout method (full
 // details, not a masked snapshot), live available balance, running totals
@@ -17,7 +18,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     return NextResponse.json({ error: { code: "NOT_FOUND", message: "Organizer not found." } }, { status: 404 });
   }
 
-  const [settings, payouts, balance] = await Promise.all([
+  const [rawSettings, payouts, balance, extras] = await Promise.all([
     prisma.organizerPayoutSettings.findUnique({ where: { userId: id } }),
     prisma.payout.findMany({
       where: { organizerId: id },
@@ -25,7 +26,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       orderBy: { createdAt: "desc" },
     }),
     getOrganizerAvailableBalance(id),
+    getPayoutMethodExtras("organizer", id),
   ]);
+  const settings = rawSettings ? mergePayoutSettingsWithExtras(rawSettings, extras) : null;
 
   const totals = payouts.reduce(
     (acc, p) => {

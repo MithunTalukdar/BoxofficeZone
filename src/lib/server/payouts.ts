@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/auth";
+import { type PayoutMethodExtras } from "@/lib/server/payout-method-extras";
 import { parseCurrencyCode } from "@/lib/currency";
 import { getExchangeRate } from "@/lib/server/geo-currency";
 import type { OrganizerPayoutSettings } from "@/generated/prisma/client";
@@ -33,7 +34,10 @@ async function notifyPayout(organizerId: string, title: string, body: string) {
 // A snapshot of wherever the money should actually go, taken at the moment
 // a payout is generated/approved — so a later edit to the organizer's saved
 // payout method never silently rewrites a payout already in flight.
-export function snapshotPayoutDestination(settings: OrganizerPayoutSettings): Record<string, string> {
+export function snapshotPayoutDestination(
+  settings: OrganizerPayoutSettings,
+  extras?: PayoutMethodExtras,
+): Record<string, string> {
   if (settings.method === "bank") {
     return {
       accountHolder: settings.bankAccountHolder ?? "",
@@ -44,6 +48,33 @@ export function snapshotPayoutDestination(settings: OrganizerPayoutSettings): Re
   }
   if (settings.method === "paypal") return { paypalEmail: settings.paypalEmail ?? "" };
   if (settings.method === "upi") return { upiId: settings.upiId ?? "" };
+  if (settings.method === "stripe") {
+    return {
+      stripeAccountId: extras?.stripeAccountId ?? "",
+      stripeEmail: extras?.stripeEmail ?? "",
+      stripeCountry: extras?.stripeCountry ?? "",
+    };
+  }
+  if (settings.method === "cashfree") {
+    return {
+      cashfreeBeneficiaryId: extras?.cashfreeBeneficiaryId ?? "",
+      cashfreeAccountHolder: extras?.cashfreeAccountHolder ?? "",
+      cashfreeBankAccount: extras?.cashfreeBankAccount ?? "",
+      cashfreeIfsc: extras?.cashfreeIfsc ?? "",
+      cashfreeUpi: extras?.cashfreeUpi ?? "",
+      cashfreeEmail: extras?.cashfreeEmail ?? "",
+    };
+  }
+  if (settings.method === "card") {
+    return {
+      cardAccountHolder: extras?.cardAccountHolder ?? "",
+      cardNetwork: extras?.cardNetwork ?? "Visa",
+      cardLast4: extras?.cardLast4 ?? "",
+      cardIssuingBank: extras?.cardIssuingBank ?? "",
+      cardBillingEmail: extras?.cardBillingEmail ?? "",
+      cardTokenRef: extras?.cardTokenRef ?? "",
+    };
+  }
   return {};
 }
 

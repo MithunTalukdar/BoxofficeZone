@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { buildPlans, useCreatorPlanPricing, type PlanId, type Billing } from "./UpgradePanel";
 import PayPalPayButton from "@/components/PayPalPayButton";
 import RazorpayPayButton, { type RazorpayApproval } from "@/components/RazorpayPayButton";
+import ExtraGatewayButtons from "@/components/payments/ExtraGatewayButtons";
 import { formatMoney } from "@/lib/currency";
 import { useVisitorCurrency } from "@/lib/useVisitorCurrency";
 
@@ -558,6 +559,19 @@ export default function UpgradeCheckoutPanel({
               )}
             </button>
           )}
+          <ExtraGatewayButtons
+            flow="creator_membership"
+            amountLabel={formatMoney(total, currency)}
+            returnPath="/creator-dashboard?section=upgrade"
+            disabled={processing}
+            onError={(msg) => setPayError(msg)}
+            payload={{
+              planId,
+              billing,
+              couponCode: appliedCoupon?.code,
+              currency,
+            }}
+          />
         </div>
       </div>
     </div>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { InviteCreditPlanDef } from "@/lib/inviteCreditDefaults";
 import PayPalPayButton from "@/components/PayPalPayButton";
 import RazorpayPayButton, { type RazorpayApproval } from "@/components/RazorpayPayButton";
+import ExtraGatewayButtons from "@/components/payments/ExtraGatewayButtons";
 import { formatMoney } from "@/lib/currency";
 import { useVisitorCurrency } from "@/lib/useVisitorCurrency";
 
@@ -357,6 +358,18 @@ export default function InviteCreditCheckoutPanel({
               disabled={processing || !plan}
             />
           )}
+          <ExtraGatewayButtons
+            flow="invite_credits"
+            amountLabel={money(nowPayable)}
+            returnPath="/organizer-dashboard?section=upgrade"
+            disabled={processing || !plan}
+            onError={(msg) => setPayError(msg)}
+            payload={{
+              credits: selectedCredits,
+              billing,
+              currency: regionCurrency,
+            }}
+          />
         </div>
       </div>
     </div>

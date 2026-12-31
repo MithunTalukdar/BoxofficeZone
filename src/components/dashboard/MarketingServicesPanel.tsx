@@ -5,6 +5,7 @@ import * as Icons from "lucide-react";
 import AvailabilityCalendar from "./AvailabilityCalendar";
 import PayPalPayButton from "@/components/PayPalPayButton";
 import RazorpayPayButton, { type RazorpayApproval } from "@/components/RazorpayPayButton";
+import ExtraGatewayButtons from "@/components/payments/ExtraGatewayButtons";
 import {
   MARKETING_ASSET_MAX_FILES, MARKETING_ASSET_MAX_MB, MARKETING_ASSET_MAX_BYTES, MARKETING_ASSET_ACCEPT,
 } from "@/lib/marketing-assets";
@@ -829,6 +830,24 @@ function CheckoutView({
               onApprove={handleRazorpayApprove}
               onError={(msg) => msg && setError(msg)}
               disabled={!canBook}
+            />
+          )}
+          {remaining > 0 && (
+            <ExtraGatewayButtons
+              flow="marketing"
+              amountLabel={formatMoney(remaining, currency)}
+              returnPath={role === "creator" ? "/creator-dashboard?section=marketing" : "/organizer-dashboard?section=marketing"}
+              disabled={!canBook}
+              onError={(msg) => setError(msg)}
+              payload={{
+                serviceId: service.id,
+                role,
+                tierKey: tier.key,
+                unit,
+                date,
+                currency,
+                ...(role === "creator" && projectId ? { projectId } : {}),
+              }}
             />
           )}
         </div>

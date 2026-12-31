@@ -5,6 +5,7 @@ import { formatStorage, estimatedEventCapacity, type StreamingPlanId, type Strea
 import { useStreamingPlanPricing } from "./useStreamingPlanPricing";
 import PayPalPayButton from "@/components/PayPalPayButton";
 import RazorpayPayButton, { type RazorpayApproval } from "@/components/RazorpayPayButton";
+import ExtraGatewayButtons from "@/components/payments/ExtraGatewayButtons";
 
 function IconX() {
   return (
@@ -414,6 +415,14 @@ export default function BuyStreamingPlanModal({
                   {processing ? (<><IconSpinner /> Processing…</>) : "Confirm — Now Payable $0.00"}
                 </button>
               )}
+              <ExtraGatewayButtons
+                flow="streaming_plan"
+                amountLabel={`$${checkoutPlan.price.toFixed(2)}`}
+                returnPath="/organizer-dashboard?section=manage-festivals"
+                disabled={processing}
+                onError={(msg) => setPayError(msg)}
+                payload={{ planId: checkoutPlanId }}
+              />
             </div>
           )}
 

@@ -3,25 +3,36 @@ import { z } from "zod";
 import { prisma } from "@/lib/auth";
 import { requireOrganizer } from "@/lib/organizer-auth";
 import { ensurePayoutSettings } from "@/lib/server/payout-settings";
+import {
+  PAYOUT_METHOD_KEYS,
+  cleanExtraFieldsForMethod,
+  getPayoutMethodExtras,
+  mergePayoutSettingsWithExtras,
+  payoutExtrasFieldsSchema,
+  setPayoutMethodExtras,
+  validateExtraPayoutMethod,
+} from "@/lib/server/payout-method-extras";
 
 export async function GET() {
   const { session, error } = await requireOrganizer();
   if (error) return error;
 
   const settings = await ensurePayoutSettings(session!.user.id);
-  return NextResponse.json({ data: settings });
+  const extras = await getPayoutMethodExtras("organizer", session!.user.id);
+  return NextResponse.json({ data: mergePayoutSettingsWithExtras(settings, extras) });
 }
 
 const bodySchema = z
   .object({
     preference: z.enum(["monthly", "festival_end"]),
-    method: z.enum(["bank", "paypal", "upi"]),
+    method: z.enum(PAYOUT_METHOD_KEYS),
     paypalEmail: z.string().email().optional(),
     bankAccountHolder: z.string().optional(),
     bankAccountNumber: z.string().optional(),
     bankIfscSwift: z.string().optional(),
     bankName: z.string().optional(),
     upiId: z.string().optional(),
+    ...payoutExtrasFieldsSchema,
   })
   .superRefine((b, ctx) => {
     if (b.method === "paypal" && !b.paypalEmail) {
@@ -33,6 +44,7 @@ const bodySchema = z
     if (b.method === "upi" && !b.upiId) {
       ctx.addIssue({ code: "custom", message: "UPI ID is required.", path: ["upiId"] });
     }
+    validateExtraPayoutMethod(b, ctx);
   });
 
 export async function PUT(request: Request) {
@@ -42,7 +54,13 @@ export async function PUT(request: Request) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json(
-      { error: { code: "VALIDATION_ERROR", message: "Invalid request body.", details: parsed.error.issues } },
+      {
+        error: {
+          code: "VALIDATION_ERROR",
+          message: parsed.error.issues[0]?.message || "Invalid request body.",
+          details: parsed.error.issues,
+        },
+      },
       { status: 400 },
     );
   }
@@ -51,9 +69,6 @@ export async function PUT(request: Request) {
 
   await ensurePayoutSettings(userId);
 
-  // Only one payout method is ever "current" — saving a new method type
-  // explicitly clears every other type's fields so switching bank→paypal
-  // doesn't leave stale bank details sitting in the database.
   const methodFields = {
     paypalEmail: b.method === "paypal" ? (b.paypalEmail ?? null) : null,
     bankAccountHolder: b.method === "bank" ? (b.bankAccountHolder ?? null) : null,
@@ -68,5 +83,8 @@ export async function PUT(request: Request) {
     data: { preference: b.preference, method: b.method, ...methodFields },
   });
 
-  return NextResponse.json({ data: updated });
+  const extras = cleanExtraFieldsForMethod(b.method, b);
+  await setPayoutMethodExtras("organizer", userId, extras);
+
+  return NextResponse.json({ data: mergePayoutSettingsWithExtras(updated, extras) });
 }

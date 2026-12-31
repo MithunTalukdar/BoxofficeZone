@@ -139,7 +139,7 @@ function docToModelScalars(model: ModelMeta, doc: Document): Record<string, unkn
     if (raw === undefined && isSinglePkField(model, field) && doc._id !== undefined) {
       raw = doc._id;
     }
-    if (raw === undefined) {
+    if (raw === undefined || (raw === null && meta.isList)) {
       out[field] = meta.isList ? [] : null;
     } else {
       out[field] = fromDbScalar(raw, meta);

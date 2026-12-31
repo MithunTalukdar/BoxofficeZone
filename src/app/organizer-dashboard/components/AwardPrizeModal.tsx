@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import PayPalPayButton from "@/components/PayPalPayButton";
 import RazorpayPayButton, { type RazorpayApproval } from "@/components/RazorpayPayButton";
+import ExtraGatewayButtons from "@/components/payments/ExtraGatewayButtons";
 import { formatMoney, getCurrencySymbol, parseCurrencyCode } from "@/lib/currency";
 
 type Step = "amount" | "payment";
@@ -255,6 +256,21 @@ export default function AwardPrizeModal({
                 onApprove={(approval) => finalize(approval)}
                 onError={(msg) => msg && setError(msg)}
                 disabled={busy}
+              />
+            )}
+            {!fullyCoveredByWallet && (
+              <ExtraGatewayButtons
+                compact
+                flow="award_prize"
+                amountLabel={formatMoney(remaining, cur)}
+                returnPath="/organizer-dashboard?section=submissions"
+                disabled={busy}
+                onError={(msg) => setError(msg)}
+                payload={{
+                  submissionId,
+                  amount,
+                  selectionStatus: newStatus,
+                }}
               />
             )}
           </>

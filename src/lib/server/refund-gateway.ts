@@ -1,6 +1,9 @@
 import { prisma } from "@/lib/auth";
 import { refundRazorpayPayment } from "@/lib/razorpay";
 import { refundPayPalCapture } from "@/lib/paypal";
+import { refundStripePayment } from "@/lib/stripe";
+import { refundCashfreeOrder } from "@/lib/cashfree";
+import { getEntityGatewayRef } from "@/lib/server/payment-gateway-ledger";
 
 // Atomic compare-and-swap every admin-decision route must win before calling
 // the gateway. Without this, two concurrent decisions on the same id (a
@@ -38,9 +41,13 @@ export function isRefundRequestConflict(err: unknown): boolean {
 // for catching that and setting RefundRequest.status = "failed" +
 // failureReason rather than leaving the request stuck in "processing".
 export async function issueGatewayRefund(params: {
-  gateway: "razorpay" | "paypal" | "wallet";
+  gateway: "razorpay" | "paypal" | "stripe" | "cashfree" | "card" | "wallet";
   razorpayPaymentId?: string | null;
   paypalCaptureId?: string | null;
+  stripePaymentIntentId?: string | null;
+  cashfreeOrderId?: string | null;
+  entityType?: string;
+  entityId?: string;
   amount: number;
   currency: string;
   // Stable per underlying refund attempt (the RefundRequest's own id) — sent
@@ -70,6 +77,47 @@ export async function issueGatewayRefund(params: {
     }
     const result = await refundPayPalCapture(params.paypalCaptureId, amount, currency, idempotencyKey);
     return { gatewayRefundId: result.id, refundedAmount: amount };
+  }
+
+  if (gateway === "stripe") {
+    let pi = params.stripePaymentIntentId ?? null;
+    if (!pi && params.entityType && params.entityId) {
+      const ref = await getEntityGatewayRef(params.entityType, params.entityId);
+      if (ref?.processor === "stripe") pi = ref.paymentId;
+    }
+    if (!pi) throw new Error("Missing Stripe payment intent id for a stripe refund.");
+    const result = await refundStripePayment(pi, amount, currency, idempotencyKey);
+    return { gatewayRefundId: result.id, refundedAmount: amount };
+  }
+
+  if (gateway === "cashfree") {
+    let orderId = params.cashfreeOrderId ?? null;
+    if (!orderId && params.entityType && params.entityId) {
+      const ref = await getEntityGatewayRef(params.entityType, params.entityId);
+      if (ref?.processor === "cashfree") orderId = ref.orderId;
+    }
+    if (!orderId) throw new Error("Missing Cashfree order id for a cashfree refund.");
+    const result = await refundCashfreeOrder(orderId, amount, idempotencyKey);
+    return { gatewayRefundId: result.id, refundedAmount: amount };
+  }
+
+  if (gateway === "card") {
+    if (params.entityType && params.entityId) {
+      const ref = await getEntityGatewayRef(params.entityType, params.entityId);
+      if (ref?.processor === "stripe") {
+        const result = await refundStripePayment(ref.paymentId, amount, currency, idempotencyKey);
+        return { gatewayRefundId: result.id, refundedAmount: amount };
+      }
+      if (ref?.processor === "cashfree") {
+        const result = await refundCashfreeOrder(ref.orderId, amount, idempotencyKey);
+        return { gatewayRefundId: result.id, refundedAmount: amount };
+      }
+    }
+    if (params.razorpayPaymentId) {
+      const result = await refundRazorpayPayment(params.razorpayPaymentId, amount, idempotencyKey);
+      return { gatewayRefundId: result.id, refundedAmount: amount };
+    }
+    throw new Error("Missing underlying processor reference for card refund.");
   }
 
   throw new Error(`Unknown refund gateway: ${gateway}`);

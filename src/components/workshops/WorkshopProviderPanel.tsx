@@ -918,7 +918,7 @@ export default function WorkshopProviderPanel({ audienceDefault }: { audienceDef
                   <textarea rows={3} placeholder="Summarize your teaching background, credits, and experience." value={pForm.bio} onChange={(e) => setPForm((p) => ({ ...p, bio: e.target.value }))} className={`${inp} mt-[7px] resize-y`} />
                 </label>
                 <label className="block mf-label">Payout Account Details
-                  <input placeholder="Bank / UPI / PayPal / Razorpay reference" value={pForm.payoutDetails} onChange={(e) => setPForm((p) => ({ ...p, payoutDetails: e.target.value }))} className={`${inp} mt-[7px]`} />
+                  <input placeholder="Bank / UPI / PayPal / Razorpay / Stripe / Cashfree / Card last 4 (never full card #)" value={pForm.payoutDetails} onChange={(e) => setPForm((p) => ({ ...p, payoutDetails: e.target.value }))} className={`${inp} mt-[7px]`} />
                 </label>
                 <div className="mf-actions !mt-2">
                   <span className="mf-hint">Admin reviews new profiles before workshops go public.</span>

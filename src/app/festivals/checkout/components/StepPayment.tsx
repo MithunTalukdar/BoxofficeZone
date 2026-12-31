@@ -7,6 +7,7 @@ import type { Festival } from "@/lib/data";
 import type { SelectedTicket, UserDetails, CheckoutCurrency } from "./CheckoutClient";
 import PayPalPayButton from "@/components/PayPalPayButton";
 import RazorpayPayButton, { type RazorpayApproval } from "@/components/RazorpayPayButton";
+import ExtraGatewayButtons from "@/components/payments/ExtraGatewayButtons";
 
 /* ── Icons ── */
 function IconTag() {
@@ -585,6 +586,28 @@ export default function StepPayment({
           </div>
         )}
       </div>
+
+      {!free && (
+        <ExtraGatewayButtons
+          flow="ticket"
+          amountLabel={`${symbol}${shown(Number(grandTotal))}`}
+          returnPath={`/festivals/${fest.slug}`}
+          disabled={processing}
+          onError={(msg) => setPurchaseError(msg)}
+          payload={{
+            festivalId: fest.id,
+            tickets: ticketLines,
+            buyerName: userDetails.fullName,
+            buyerEmail: userDetails.email,
+            buyerPhone: userDetails.phone || undefined,
+            customAnswers: userDetails.customAnswers ?? undefined,
+            discountCode: appliedCoupon?.code,
+            ticketProtection,
+            checkoutCurrency: currencyCtx.visitorCurrency,
+            holdId,
+          }}
+        />
+      )}
     </div>
   );
 }

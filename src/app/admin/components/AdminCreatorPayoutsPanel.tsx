@@ -10,7 +10,12 @@ type RequestStatus = "Processing" | "Approved" | "Paid" | "Rejected";
 type BankSnapshot = { accountHolder?: string; accountNumber?: string; ifscSwift?: string; bankName?: string };
 type PaypalSnapshot = { paypalEmail?: string };
 type UpiSnapshot = { upiId?: string };
-type DestinationSnapshot = BankSnapshot & PaypalSnapshot & UpiSnapshot;
+type ExtraSnapshot = {
+  stripeAccountId?: string; stripeEmail?: string; stripeCountry?: string;
+  cashfreeBeneficiaryId?: string; cashfreeAccountHolder?: string; cashfreeBankAccount?: string; cashfreeIfsc?: string; cashfreeUpi?: string; cashfreeEmail?: string;
+  cardAccountHolder?: string; cardNetwork?: string; cardLast4?: string; cardIssuingBank?: string; cardBillingEmail?: string; cardTokenRef?: string;
+};
+type DestinationSnapshot = BankSnapshot & PaypalSnapshot & UpiSnapshot & ExtraSnapshot;
 
 type RequestRow = {
   id: string;
@@ -19,7 +24,7 @@ type RequestRow = {
   amount: string | number;
   feeAmount: string | number;
   netAmount: string | number;
-  method: "bank" | "paypal" | "upi" | null;
+  method: "bank" | "paypal" | "upi" | "stripe" | "cashfree" | "card" | null;
   destinationSnapshot: DestinationSnapshot | null;
   status: RequestStatus;
   referenceNote: string | null;
@@ -42,7 +47,14 @@ const STATUS_COLOR: Record<RequestStatus, string> = {
   Rejected: "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400",
 };
 
-const METHOD_LABEL: Record<string, string> = { bank: "Bank Transfer", paypal: "PayPal", upi: "UPI" };
+const METHOD_LABEL: Record<string, string> = {
+  bank: "Bank Transfer",
+  paypal: "PayPal",
+  upi: "UPI",
+  stripe: "Stripe",
+  cashfree: "Cashfree",
+  card: "Credit / Debit Card",
+};
 
 function destinationLine(method: RequestRow["method"], d: DestinationSnapshot | null): string {
   if (!method || !d) return "No payout method on file";
@@ -52,6 +64,14 @@ function destinationLine(method: RequestRow["method"], d: DestinationSnapshot | 
   }
   if (method === "paypal") return d.paypalEmail || "—";
   if (method === "upi") return d.upiId || "—";
+  if (method === "stripe") return d.stripeAccountId || d.stripeEmail || "—";
+  if (method === "cashfree") {
+    if (d.cashfreeBeneficiaryId) return d.cashfreeBeneficiaryId;
+    if (d.cashfreeUpi) return d.cashfreeUpi;
+    if (d.cashfreeBankAccount) return `•••• ${d.cashfreeBankAccount.slice(-4)}`;
+    return d.cashfreeEmail || "—";
+  }
+  if (method === "card") return d.cardLast4 ? `${d.cardNetwork || "Card"} •••• ${d.cardLast4}` : "—";
   return "—";
 }
 
@@ -201,7 +221,7 @@ function RequestRowCard({
 
 type CreatorPayoutSettings = {
   preference: "auto" | "on_demand" | string;
-  method: "bank" | "paypal" | "upi" | null;
+  method: "bank" | "paypal" | "upi" | "stripe" | "cashfree" | "card" | null;
   paypalEmail: string | null;
   bankAccountHolder: string | null;
   bankAccountNumber: string | null;
@@ -337,6 +357,12 @@ function CreatorPayoutModal({ creatorId, onClose, onAfterAction }: { creatorId: 
                   </div>
                 ) : settings.method === "paypal" ? (
                   <div className="text-xs"><p className="text-slate-400 mb-0.5">PayPal Email</p><p className="font-bold text-slate-800 dark:text-white">{settings.paypalEmail || "—"}</p></div>
+                ) : settings.method === "stripe" ? (
+                  <div className="text-xs"><p className="text-slate-400 mb-0.5">Stripe</p><p className="font-bold text-slate-800 dark:text-white">{(settings as ExtraSnapshot).stripeAccountId || (settings as ExtraSnapshot).stripeEmail || "—"}</p></div>
+                ) : settings.method === "cashfree" ? (
+                  <div className="text-xs"><p className="text-slate-400 mb-0.5">Cashfree</p><p className="font-bold text-slate-800 dark:text-white">{(settings as ExtraSnapshot).cashfreeBeneficiaryId || (settings as ExtraSnapshot).cashfreeUpi || (settings as ExtraSnapshot).cashfreeEmail || "—"}</p></div>
+                ) : settings.method === "card" ? (
+                  <div className="text-xs"><p className="text-slate-400 mb-0.5">Credit / Debit Card</p><p className="font-bold text-slate-800 dark:text-white">{(settings as ExtraSnapshot).cardLast4 ? `${(settings as ExtraSnapshot).cardNetwork || "Card"} •••• ${(settings as ExtraSnapshot).cardLast4}` : "—"}</p></div>
                 ) : (
                   <div className="text-xs"><p className="text-slate-400 mb-0.5">UPI ID</p><p className="font-bold text-slate-800 dark:text-white">{settings.upiId || "—"}</p></div>
                 )}

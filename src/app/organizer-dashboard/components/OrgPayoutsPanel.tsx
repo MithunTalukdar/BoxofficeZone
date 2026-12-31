@@ -20,7 +20,7 @@ type RealPayout = {
   grossAmount: string | number;
   feeAmount: string | number;
   netAmount: string | number;
-  method: "bank" | "paypal" | "upi" | null;
+  method: "bank" | "paypal" | "upi" | "stripe" | "cashfree" | "card" | null;
   status: "Pending" | "Approved" | "Paid" | "Rejected";
   referenceNote: string | null;
   approvedAt: string | null;
@@ -30,7 +30,14 @@ type RealPayout = {
   createdAt: string;
 };
 
-const METHOD_LABEL: Record<string, string> = { bank: "Bank Transfer", paypal: "PayPal", upi: "UPI" };
+const METHOD_LABEL: Record<string, string> = {
+  bank: "Bank Transfer",
+  paypal: "PayPal",
+  upi: "UPI",
+  stripe: "Stripe",
+  cashfree: "Cashfree",
+  card: "Credit / Debit Card",
+};
 const PAYOUT_STATUS_COLOR: Record<string, string> = {
   Pending: "bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400",
   Approved: "bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400",
@@ -196,7 +203,7 @@ export default function OrgPayoutsPanel() {
       <div>
         <h1 className="text-2xl font-black text-slate-900 dark:text-white">Payouts</h1>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          Track what BoxOfficeZone has collected on your behalf and what&apos;s actually been paid out to your bank/PayPal/UPI.
+          Track what BoxOfficeZone has collected on your behalf and what&apos;s actually been paid out to your Bank / PayPal / UPI / Stripe / Cashfree / Card.
         </p>
       </div>
 

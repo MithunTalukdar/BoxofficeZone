@@ -314,10 +314,13 @@ export function usdGrossFromNet(netUsd: number) {
   return Math.round((netUsd / (1 - PLATFORM_FEE_RATE)) * 100) / 100;
 }
 
-export type PayoutMethod = "bank" | "paypal" | "upi" | null;
+export type PayoutMethod = "bank" | "paypal" | "upi" | "stripe" | "cashfree" | "card" | null;
 export type DestinationSnapshot = {
   accountHolder?: string; accountNumber?: string; ifscSwift?: string; bankName?: string;
   paypalEmail?: string; upiId?: string;
+  stripeAccountId?: string; stripeEmail?: string;
+  cashfreeBeneficiaryId?: string; cashfreeUpi?: string; cashfreeBankAccount?: string; cashfreeEmail?: string;
+  cardNetwork?: string; cardLast4?: string; cardAccountHolder?: string;
 } | null;
 
 export type CreatorEarningLine = {
@@ -351,7 +354,14 @@ export type PayoutRequestRow = {
   creatorEarnings: CreatorEarningLine[];
 };
 
-const METHOD_LABEL: Record<string, string> = { bank: "Bank Transfer", paypal: "PayPal", upi: "UPI" };
+const METHOD_LABEL: Record<string, string> = {
+  bank: "Bank Transfer",
+  paypal: "PayPal",
+  upi: "UPI",
+  stripe: "Stripe",
+  cashfree: "Cashfree",
+  card: "Credit / Debit Card",
+};
 
 function destinationLine(method: PayoutMethod, d: DestinationSnapshot): string {
   if (!method || !d) return "No payout method on file";
@@ -361,6 +371,14 @@ function destinationLine(method: PayoutMethod, d: DestinationSnapshot): string {
   }
   if (method === "paypal") return d.paypalEmail || "—";
   if (method === "upi") return d.upiId || "—";
+  if (method === "stripe") return d.stripeAccountId || d.stripeEmail || "—";
+  if (method === "cashfree") {
+    if (d.cashfreeBeneficiaryId) return d.cashfreeBeneficiaryId;
+    if (d.cashfreeUpi) return d.cashfreeUpi;
+    if (d.cashfreeBankAccount) return `•••• ${d.cashfreeBankAccount.slice(-4)}`;
+    return d.cashfreeEmail || "—";
+  }
+  if (method === "card") return d.cardLast4 ? `${d.cardNetwork || "Card"} •••• ${d.cardLast4}` : "—";
   return "—";
 }
 

@@ -56,7 +56,7 @@ function ApproveRejectRow({ row, onResolved }: { row: SubRow; onResolved: () => 
     approveTemplateBody({
       planName: PLAN_LABEL[row.planId] ?? row.planId,
       billing: row.billing as "monthly" | "annual",
-      paidVia: row.paidVia as "wallet" | "razorpay" | "paypal",
+      paidVia: row.paidVia as "wallet" | "razorpay" | "paypal" | "stripe" | "cashfree" | "card",
       accessUntilLabel: fmtDate(row.expiresAt),
       refundAmount: mode === "full" ? data.full : data.standard,
       newWalletBalance: null,

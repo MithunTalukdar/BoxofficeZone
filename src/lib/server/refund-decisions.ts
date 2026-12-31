@@ -49,12 +49,14 @@ export async function decideDonation(
   }
 
   let gatewayRefundId: string | null = null;
-  if (amount > 0 && (donation.paidVia === "razorpay" || donation.paidVia === "paypal")) {
+  if (amount > 0 && (donation.paidVia === "razorpay" || donation.paidVia === "paypal" || donation.paidVia === "stripe" || donation.paidVia === "cashfree" || donation.paidVia === "card")) {
     try {
       const result = await issueGatewayRefund({
         gateway: donation.paidVia,
         razorpayPaymentId: donation.razorpayPaymentId,
         paypalCaptureId: donation.paypalCaptureId,
+        entityType: "Donation",
+        entityId: donation.id,
         amount,
         currency: donation.currency,
         idempotencyKey: refundRequest.id,

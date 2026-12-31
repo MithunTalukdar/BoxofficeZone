@@ -5,7 +5,7 @@
 export interface ApproveTemplateContext {
   planName: string;
   billing: "monthly" | "annual";
-  paidVia: "wallet" | "razorpay" | "paypal";
+  paidVia: "wallet" | "razorpay" | "paypal" | "stripe" | "cashfree" | "card";
   accessUntilLabel: string;
   refundAmount: number;
   newWalletBalance?: number | null;

@@ -49,6 +49,19 @@ export async function sendEmailCode(purpose: Purpose, email: string, template: (
     );
   }
 
+  if (!process.env.RESEND_API_KEY?.trim() || !process.env.RESEND_FROM_EMAIL?.trim()) {
+    await prisma.verification.deleteMany({ where: { id: code.id, value: { endsWith: code.value.slice(1) } } });
+    return NextResponse.json(
+      {
+        error: {
+          code: "EMAIL_NOT_CONFIGURED",
+          message: "Email service isn't configured yet. Set RESEND_API_KEY and RESEND_FROM_EMAIL in .env.local.",
+        },
+      },
+      { status: 503 },
+    );
+  }
+
   try {
     await sendEmail({
       to: email,
@@ -57,9 +70,10 @@ export async function sendEmailCode(purpose: Purpose, email: string, template: (
     });
   } catch {
     await prisma.verification.deleteMany({ where: { id: code.id, value: { endsWith: code.value.slice(1) } } });
+    // Use 500 instead of 502 so Cloudflare preserves our JSON error body.
     return NextResponse.json(
       { error: { code: "EMAIL_FAILED", message: "Couldn't send the verification email. Please try again." } },
-      { status: 502 },
+      { status: 500 },
     );
   }
 

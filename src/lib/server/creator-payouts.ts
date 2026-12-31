@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/auth";
 import type { CreatorPayoutSettings, Prisma } from "@/generated/prisma/client";
+import { getPayoutMethodExtras, type PayoutMethodExtras } from "@/lib/server/payout-method-extras";
 import { createNotification } from "@/lib/notifications";
 import { formatMoney } from "@/lib/currency";
 import { logActivity, actorFromUserId } from "@/lib/activity-log";
@@ -19,7 +20,10 @@ export async function ensureCreatorPayoutSettings(userId: string) {
 // a payout request is made — so a later edit to the creator's saved payout
 // method never silently rewrites a request already in flight. Mirrors
 // snapshotPayoutDestination() in src/lib/server/payouts.ts.
-export function snapshotCreatorPayoutDestination(settings: CreatorPayoutSettings): Record<string, string> {
+export function snapshotCreatorPayoutDestination(
+  settings: CreatorPayoutSettings,
+  extras?: PayoutMethodExtras,
+): Record<string, string> {
   if (settings.method === "bank") {
     return {
       accountHolder: settings.bankAccountHolder ?? "",
@@ -30,6 +34,33 @@ export function snapshotCreatorPayoutDestination(settings: CreatorPayoutSettings
   }
   if (settings.method === "paypal") return { paypalEmail: settings.paypalEmail ?? "" };
   if (settings.method === "upi") return { upiId: settings.upiId ?? "" };
+  if (settings.method === "stripe") {
+    return {
+      stripeAccountId: extras?.stripeAccountId ?? "",
+      stripeEmail: extras?.stripeEmail ?? "",
+      stripeCountry: extras?.stripeCountry ?? "",
+    };
+  }
+  if (settings.method === "cashfree") {
+    return {
+      cashfreeBeneficiaryId: extras?.cashfreeBeneficiaryId ?? "",
+      cashfreeAccountHolder: extras?.cashfreeAccountHolder ?? "",
+      cashfreeBankAccount: extras?.cashfreeBankAccount ?? "",
+      cashfreeIfsc: extras?.cashfreeIfsc ?? "",
+      cashfreeUpi: extras?.cashfreeUpi ?? "",
+      cashfreeEmail: extras?.cashfreeEmail ?? "",
+    };
+  }
+  if (settings.method === "card") {
+    return {
+      cardAccountHolder: extras?.cardAccountHolder ?? "",
+      cardNetwork: extras?.cardNetwork ?? "Visa",
+      cardLast4: extras?.cardLast4 ?? "",
+      cardIssuingBank: extras?.cardIssuingBank ?? "",
+      cardBillingEmail: extras?.cardBillingEmail ?? "",
+      cardTokenRef: extras?.cardTokenRef ?? "",
+    };
+  }
   return {};
 }
 
@@ -112,6 +143,7 @@ export async function requestCreatorPayout(creatorId: string, amount: number) {
     throw new CreatorPayoutError(409, "INSUFFICIENT_BALANCE", `Amount can't exceed your available balance of $${available.toFixed(2)}.`);
   }
 
+  const extras = await getPayoutMethodExtras("creator", creatorId);
   const request = await prisma.creatorPayoutRequest.create({
     data: {
       creatorId,
@@ -121,7 +153,7 @@ export async function requestCreatorPayout(creatorId: string, amount: number) {
       feeAmount: 0,
       netAmount: amount,
       method: settings.method,
-      destinationSnapshot: snapshotCreatorPayoutDestination(settings),
+      destinationSnapshot: snapshotCreatorPayoutDestination(settings, extras),
     },
   });
 

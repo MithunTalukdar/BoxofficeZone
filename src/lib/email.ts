@@ -15,8 +15,11 @@ export type EmailProvider = (params: SendEmailParams) => Promise<void>;
 let resendClient: Resend | null = null;
 
 function getResendClient(): Resend {
-  if (!process.env.RESEND_API_KEY) {
+  if (!process.env.RESEND_API_KEY?.trim()) {
     throw new Error("RESEND_API_KEY is not configured.");
+  }
+  if (!process.env.RESEND_FROM_EMAIL?.trim()) {
+    throw new Error("RESEND_FROM_EMAIL is not configured.");
   }
   return (resendClient ??= new Resend(process.env.RESEND_API_KEY));
 }

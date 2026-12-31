@@ -13,6 +13,7 @@ import { tierRank, type MembershipTier } from "@/lib/membership-pricing";
 import { useCreatorUpgradePrices } from "@/lib/useCreatorUpgradePrices";
 import RazorpayPayButton, { type RazorpayApproval } from "@/components/RazorpayPayButton";
 import PayPalPayButton from "@/components/PayPalPayButton";
+import ExtraGatewayButtons from "@/components/payments/ExtraGatewayButtons";
 import { formatMoney } from "@/lib/currency";
 import { CURRENCY_CHANGED_EVENT } from "@/lib/display-currency";
 import { checkStudentIdImage } from "@/lib/student-fee";
@@ -948,6 +949,22 @@ export default function SubmissionCheckoutClient() {
                   </div>
                 )}
               </div>
+
+              {total > 0 && (
+                <ExtraGatewayButtons
+                  flow="submission"
+                  amountLabel={formatMoney(totalVisitor, curCtx.visitorCurrency)}
+                  returnPath="/creator-dashboard?section=submissions"
+                  disabled={processing || checkingDuplicates || duplicateKeys.size > 0 || missingStudentId}
+                  onError={(msg) => setPurchaseError(msg)}
+                  payload={{
+                    items: buildCartRequestItems(),
+                    currency: curCtx.visitorCurrency,
+                    ...(needsUpgrade ? { membershipUpgrade: { tier: requestedTier as "Pro" | "Premium" } } : {}),
+                    protection,
+                  }}
+                />
+              )}
             </div>
           )}
 

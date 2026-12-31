@@ -5,6 +5,18 @@ import { InlineLoadingBar } from "@/components/dashboard/WorkspaceAccessLoader";
 import { type Txn, computeOrganizerBalance, MIN_PAYOUT_THRESHOLD } from "./orgTransactionsShared";
 import OrgOnDemandPayoutModal from "./OrgOnDemandPayoutModal";
 import type { OrgNavSection } from "./types";
+import ExtraPayoutMethodFields, {
+  EMPTY_EXTRA_PAYOUT_STATE,
+  extraStateFromData,
+  type ExtraPayoutFormState,
+} from "@/components/payments/ExtraPayoutMethodFields";
+import {
+  PAYOUT_METHOD_OPTIONS,
+  formatMaskedPayoutDestination,
+  formatPayoutMethodLabel,
+  type PayoutMethodExtras,
+  type PayoutMethodKey,
+} from "@/lib/payout-methods";
 
 type FeeTable = { standard: number; pro: number; premium: number };
 type PricingInfo = {
@@ -17,7 +29,7 @@ type PricingInfo = {
   onDemandPayout: { enabled: boolean; feePct: number };
 };
 
-type PayoutMethod = "bank" | "paypal" | "upi";
+type PayoutMethod = PayoutMethodKey;
 type PayoutPreference = "monthly" | "festival_end";
 
 type PayoutSettings = {
@@ -29,7 +41,7 @@ type PayoutSettings = {
   bankIfscSwift: string | null;
   bankName: string | null;
   upiId: string | null;
-};
+} & PayoutMethodExtras;
 
 const PLAN_ORDER: PricingInfo["tier"][] = ["free", "pro", "premium"];
 
@@ -71,6 +83,7 @@ export default function OrgAccountsSetupPanel({ onNavigate }: { onNavigate: (sec
   const [formBankIfscSwift, setFormBankIfscSwift] = useState("");
   const [formBankName, setFormBankName] = useState("");
   const [formUpiId, setFormUpiId] = useState("");
+  const [formExtras, setFormExtras] = useState<ExtraPayoutFormState>(EMPTY_EXTRA_PAYOUT_STATE);
 
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -118,6 +131,7 @@ export default function OrgAccountsSetupPanel({ onNavigate }: { onNavigate: (sec
           setFormBankIfscSwift(s.bankIfscSwift ?? "");
           setFormBankName(s.bankName ?? "");
           setFormUpiId(s.upiId ?? "");
+          setFormExtras(extraStateFromData(s));
         }
       })
       .catch((err) => {
@@ -161,6 +175,21 @@ export default function OrgAccountsSetupPanel({ onNavigate }: { onNavigate: (sec
           bankIfscSwift: formBankIfscSwift || undefined,
           bankName: formBankName || undefined,
           upiId: formUpiId || undefined,
+          stripeAccountId: formMethod === "stripe" ? formExtras.stripeAccountId || undefined : undefined,
+          stripeEmail: formMethod === "stripe" ? formExtras.stripeEmail || undefined : undefined,
+          stripeCountry: formMethod === "stripe" ? formExtras.stripeCountry || undefined : undefined,
+          cashfreeBeneficiaryId: formMethod === "cashfree" ? formExtras.cashfreeBeneficiaryId || undefined : undefined,
+          cashfreeAccountHolder: formMethod === "cashfree" ? formExtras.cashfreeAccountHolder || undefined : undefined,
+          cashfreeBankAccount: formMethod === "cashfree" ? formExtras.cashfreeBankAccount || undefined : undefined,
+          cashfreeIfsc: formMethod === "cashfree" ? formExtras.cashfreeIfsc || undefined : undefined,
+          cashfreeUpi: formMethod === "cashfree" ? formExtras.cashfreeUpi || undefined : undefined,
+          cashfreeEmail: formMethod === "cashfree" ? formExtras.cashfreeEmail || undefined : undefined,
+          cardAccountHolder: formMethod === "card" ? formExtras.cardAccountHolder || undefined : undefined,
+          cardNetwork: formMethod === "card" ? (formExtras.cardNetwork || undefined) : undefined,
+          cardLast4: formMethod === "card" ? formExtras.cardLast4 || undefined : undefined,
+          cardIssuingBank: formMethod === "card" ? formExtras.cardIssuingBank || undefined : undefined,
+          cardBillingEmail: formMethod === "card" ? formExtras.cardBillingEmail || undefined : undefined,
+          cardTokenRef: formMethod === "card" ? formExtras.cardTokenRef || undefined : undefined,
         }),
       });
       if (res.ok) {
@@ -178,15 +207,7 @@ export default function OrgAccountsSetupPanel({ onNavigate }: { onNavigate: (sec
     }
   };
 
-  const maskedDestination = (s: PayoutSettings) => {
-    if (s.method === "paypal") return s.paypalEmail || "—";
-    if (s.method === "upi") return s.upiId || "—";
-    if (s.method === "bank") {
-      const num = s.bankAccountNumber ?? "";
-      return num.length > 4 ? `•••• ${num.slice(-4)}` : num || "—";
-    }
-    return "Not set";
-  };
+  const maskedDestination = (s: PayoutSettings) => formatMaskedPayoutDestination(s);
 
   return (
     <div className="space-y-6">
@@ -276,18 +297,24 @@ export default function OrgAccountsSetupPanel({ onNavigate }: { onNavigate: (sec
 
             <div>
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2 block">Payout Method</label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {([
-                  { key: "bank", label: "Bank Account" },
-                  { key: "paypal", label: "PayPal" },
-                  { key: "upi", label: "UPI" },
-                ] as const).map(m => (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {PAYOUT_METHOD_OPTIONS.map((m) => (
                   <button
                     key={m.key}
-                    onClick={() => setFormMethod(m.key)}
-                    className={`py-3 rounded-xl text-sm font-bold border transition-all ${formMethod === m.key ? "bg-primary border-primary text-white" : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-primary/40"}`}
+                    type="button"
+                    onClick={() => { setFormMethod(m.key); setSaveError(""); }}
+                    className={`py-3 px-3 rounded-xl text-sm font-bold border transition-all flex items-center justify-center gap-2 ${
+                      formMethod === m.key
+                        ? "bg-primary border-primary text-white shadow-sm"
+                        : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-primary/40"
+                    }`}
                   >
-                    {m.label}
+                    <span>{m.label}</span>
+                    {m.badge && (
+                      <span className={`text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full font-extrabold ${formMethod === m.key ? "bg-white/20 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-500"}`}>
+                        {m.badge}
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>
@@ -338,6 +365,12 @@ export default function OrgAccountsSetupPanel({ onNavigate }: { onNavigate: (sec
               </div>
             )}
 
+            <ExtraPayoutMethodFields
+              method={formMethod}
+              value={formExtras}
+              onChange={(patch) => setFormExtras((prev) => ({ ...prev, ...patch }))}
+            />
+
             <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-4">
               <p className="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Payout Policy</p>
               <p className="text-xs text-slate-500">
@@ -370,7 +403,7 @@ export default function OrgAccountsSetupPanel({ onNavigate }: { onNavigate: (sec
                   <div className="flex justify-between">
                     <span className="text-slate-400">Method</span>
                     <span className="font-bold text-slate-800 dark:text-white">
-                      {payoutSettings.method === "bank" ? "Bank Account" : payoutSettings.method === "paypal" ? "PayPal" : payoutSettings.method === "upi" ? "UPI" : "Not set"}
+                      {formatPayoutMethodLabel(payoutSettings.method)}
                     </span>
                   </div>
                   <div className="flex justify-between">

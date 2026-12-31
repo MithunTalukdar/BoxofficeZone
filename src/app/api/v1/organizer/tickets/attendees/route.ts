@@ -104,7 +104,7 @@ export async function GET() {
       // they paid. Checkout orders never set paymentMethod (see the schema
       // comment on TicketOrder.paymentMethod), so derive the real method
       // from the payment gateway actually used instead.
-      paymentMethod: o.paymentMethod ?? (netTotal <= 0 ? "Free" : o.paidVia === "paypal" ? "PayPal" : "Card"),
+      paymentMethod: o.paymentMethod ?? (netTotal <= 0 ? "Free" : o.paidVia === "paypal" ? "PayPal" : o.paidVia === "stripe" ? "Stripe" : o.paidVia === "cashfree" ? "Cashfree" : o.paidVia === "razorpay" ? "Razorpay" : "Card"),
       source: o.source as "checkout" | "manual",
       customAnswers: o.customAnswers,
       formConfig: o.ticketType.checkoutFormConfig,

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/auth";
 import { requireChannelPermission } from "@/lib/admin-auth";
 import { getCreatorAvailableBalance } from "@/lib/server/creator-payouts";
+import { getPayoutMethodExtras, mergePayoutSettingsWithExtras } from "@/lib/server/payout-method-extras";
 
 // A single creator's full payout profile — their saved payout method (full
 // details, not a masked snapshot), live available balance, running totals
@@ -18,11 +19,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     return NextResponse.json({ error: { code: "NOT_FOUND", message: "Creator not found." } }, { status: 404 });
   }
 
-  const [settings, requests, balance] = await Promise.all([
+  const [rawSettings, requests, balance, extras] = await Promise.all([
     prisma.creatorPayoutSettings.findUnique({ where: { userId: id } }),
     prisma.creatorPayoutRequest.findMany({ where: { creatorId: id }, orderBy: { requestedAt: "desc" } }),
     getCreatorAvailableBalance(id),
+    getPayoutMethodExtras("creator", id),
   ]);
+  const settings = rawSettings ? mergePayoutSettingsWithExtras(rawSettings, extras) : null;
 
   const totals = requests.reduce(
     (acc, r) => {

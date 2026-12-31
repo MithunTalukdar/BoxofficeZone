@@ -1,7 +1,7 @@
 export type MembershipRole = "creator" | "organizer";
 export type PlanId = "free" | "pro" | "premium";
 export type Billing = "monthly" | "annual";
-export type PaidVia = "wallet" | "razorpay" | "paypal" | "admin";
+export type PaidVia = "wallet" | "razorpay" | "paypal" | "stripe" | "cashfree" | "card" | "admin";
 
 // Shared by both the organizer and creator upgrade panels — same tiers, same
 // prices, so one source of truth instead of two copies drifting apart.

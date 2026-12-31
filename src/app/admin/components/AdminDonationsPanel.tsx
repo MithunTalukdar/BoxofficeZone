@@ -20,7 +20,14 @@ type DonationRow = {
   createdAt: string;
 };
 
-const GATEWAY_LABEL: Record<string, string> = { wallet: "Wallet", razorpay: "Razorpay", paypal: "PayPal" };
+const GATEWAY_LABEL: Record<string, string> = {
+  wallet: "Wallet",
+  razorpay: "Razorpay",
+  paypal: "PayPal",
+  stripe: "Stripe",
+  cashfree: "Cashfree",
+  card: "Credit / Debit Card",
+};
 
 function money(n: number, currency = "USD") {
   const code = currency.match(/^[A-Za-z]{3}/)?.[0].toUpperCase() ?? "USD";
@@ -163,6 +170,9 @@ export default function AdminDonationsPanel() {
           <option value="wallet">Wallet</option>
           <option value="razorpay">Razorpay</option>
           <option value="paypal">PayPal</option>
+          <option value="stripe">Stripe</option>
+          <option value="cashfree">Cashfree</option>
+          <option value="card">Credit / Debit Card</option>
         </select>
       </div>
 

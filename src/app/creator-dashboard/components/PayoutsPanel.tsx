@@ -10,7 +10,14 @@ import { downloadInvoicePdf } from "@/lib/invoice-pdf";
 
 type PayoutFrequency = "monthly" | "weekly";
 
-const METHOD_LABEL: Record<string, string> = { bank: "Bank Transfer", paypal: "PayPal", upi: "UPI" };
+const METHOD_LABEL: Record<string, string> = {
+  bank: "Bank Transfer",
+  paypal: "PayPal",
+  upi: "UPI",
+  stripe: "Stripe",
+  cashfree: "Cashfree",
+  card: "Credit / Debit Card",
+};
 
 function downloadPayoutReceipt(row: PayoutRequestRow, creatorName: string, creatorEmail?: string) {
   const summary = summarizePayoutRequest(row);

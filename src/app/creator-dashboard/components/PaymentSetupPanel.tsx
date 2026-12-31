@@ -1,17 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
-type Method = "paypal" | "bank" | "upi";
+import ExtraPayoutMethodFields, {
+  EMPTY_EXTRA_PAYOUT_STATE,
+  extraStateFromData,
+  type ExtraPayoutFormState,
+} from "@/components/payments/ExtraPayoutMethodFields";
+import { PAYOUT_METHOD_OPTIONS, type PayoutMethodKey } from "@/lib/payout-methods";
 
 export default function PaymentSetupPanel() {
-  const [payoutMethod, setPayoutMethod] = useState<Method>("paypal");
+  const [payoutMethod, setPayoutMethod] = useState<PayoutMethodKey>("paypal");
   const [paypalEmail, setPaypalEmail] = useState("");
   const [bankAccountHolder, setBankAccountHolder] = useState("");
   const [bankAccountNumber, setBankAccountNumber] = useState("");
   const [bankIfscSwift, setBankIfscSwift] = useState("");
   const [bankName, setBankName] = useState("");
   const [upiId, setUpiId] = useState("");
+  const [extras, setExtras] = useState<ExtraPayoutFormState>(EMPTY_EXTRA_PAYOUT_STATE);
   const [preference, setPreference] = useState<"auto" | "on_demand">("auto");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -28,13 +33,14 @@ export default function PaymentSetupPanel() {
         if (!r.ok) throw new Error(json?.error?.message ?? "Couldn't load your saved payout settings.");
         const d = json?.data;
         if (!d) return;
-        if (d.method) setPayoutMethod(d.method);
+        if (d.method) setPayoutMethod(d.method as PayoutMethodKey);
         setPaypalEmail(d.paypalEmail ?? "");
         setBankAccountHolder(d.bankAccountHolder ?? "");
         setBankAccountNumber(d.bankAccountNumber ?? "");
         setBankIfscSwift(d.bankIfscSwift ?? "");
         setBankName(d.bankName ?? "");
         setUpiId(d.upiId ?? "");
+        setExtras(extraStateFromData(d));
         setPreference(d.preference === "on_demand" ? "on_demand" : "auto");
       })
       .catch((err) => {
@@ -65,6 +71,21 @@ export default function PaymentSetupPanel() {
           bankIfscSwift: payoutMethod === "bank" ? bankIfscSwift : undefined,
           bankName: payoutMethod === "bank" ? bankName : undefined,
           upiId: payoutMethod === "upi" ? upiId : undefined,
+          stripeAccountId: payoutMethod === "stripe" ? extras.stripeAccountId || undefined : undefined,
+          stripeEmail: payoutMethod === "stripe" ? extras.stripeEmail || undefined : undefined,
+          stripeCountry: payoutMethod === "stripe" ? extras.stripeCountry || undefined : undefined,
+          cashfreeBeneficiaryId: payoutMethod === "cashfree" ? extras.cashfreeBeneficiaryId || undefined : undefined,
+          cashfreeAccountHolder: payoutMethod === "cashfree" ? extras.cashfreeAccountHolder || undefined : undefined,
+          cashfreeBankAccount: payoutMethod === "cashfree" ? extras.cashfreeBankAccount || undefined : undefined,
+          cashfreeIfsc: payoutMethod === "cashfree" ? extras.cashfreeIfsc || undefined : undefined,
+          cashfreeUpi: payoutMethod === "cashfree" ? extras.cashfreeUpi || undefined : undefined,
+          cashfreeEmail: payoutMethod === "cashfree" ? extras.cashfreeEmail || undefined : undefined,
+          cardAccountHolder: payoutMethod === "card" ? extras.cardAccountHolder || undefined : undefined,
+          cardNetwork: payoutMethod === "card" ? (extras.cardNetwork || undefined) : undefined,
+          cardLast4: payoutMethod === "card" ? extras.cardLast4 || undefined : undefined,
+          cardIssuingBank: payoutMethod === "card" ? extras.cardIssuingBank || undefined : undefined,
+          cardBillingEmail: payoutMethod === "card" ? extras.cardBillingEmail || undefined : undefined,
+          cardTokenRef: payoutMethod === "card" ? extras.cardTokenRef || undefined : undefined,
         }),
       });
       const json = await res.json();
@@ -84,7 +105,7 @@ export default function PaymentSetupPanel() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-black text-slate-900 dark:text-white">Payment Setup</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Manage your payment methods and payout preference.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Manage your payout methods (PayPal, Bank, UPI, Stripe, Cashfree &amp; Credit/Debit Card).</p>
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-6 space-y-6">
@@ -98,19 +119,25 @@ export default function PaymentSetupPanel() {
 
         <div>
           <label className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2 block">Payout Method</label>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {([
-              { key: "paypal", label: "PayPal" },
-              { key: "bank", label: "Bank Account" },
-              { key: "upi", label: "UPI" },
-            ] as const).map(m => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {PAYOUT_METHOD_OPTIONS.map((m) => (
               <button
                 key={m.key}
-                onClick={() => { setPayoutMethod(m.key); setSaved(false); }}
+                type="button"
+                onClick={() => { setPayoutMethod(m.key); setSaved(false); setError(""); }}
                 disabled={loading}
-                className={`py-3 rounded-xl text-sm font-bold border transition-all ${payoutMethod === m.key ? "bg-primary border-primary text-white" : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-primary/40"}`}
+                className={`py-3 px-3 rounded-xl text-sm font-bold border transition-all flex items-center justify-center gap-2 ${
+                  payoutMethod === m.key
+                    ? "bg-primary border-primary text-white shadow-sm"
+                    : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-primary/40"
+                }`}
               >
-                {m.label}
+                <span>{m.label}</span>
+                {m.badge && (
+                  <span className={`text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full font-extrabold ${payoutMethod === m.key ? "bg-white/20 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-500"}`}>
+                    {m.badge}
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -151,7 +178,7 @@ export default function PaymentSetupPanel() {
                 className="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">IFSC / SWIFT Code</label>
                 <input
@@ -188,6 +215,12 @@ export default function PaymentSetupPanel() {
             />
           </div>
         )}
+
+        <ExtraPayoutMethodFields
+          method={payoutMethod}
+          value={extras}
+          onChange={(patch) => { setExtras((prev) => ({ ...prev, ...patch })); setSaved(false); }}
+        />
 
         <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-4">
           <p className="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Withdrawal Policy</p>

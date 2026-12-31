@@ -7,6 +7,7 @@ import { resolveStream, webUrl } from "@/lib/festival-setup";
 import { useCurrency } from "@/context/CurrencyContext";
 import QrCodeImage from "@/components/workshops/QrCodeImage";
 import { downloadWorkshopTicketPdf } from "@/lib/workshops/pdf";
+import ExtraGatewayButtons from "@/components/payments/ExtraGatewayButtons";
 import {
   WORKSHOP_ADDITIONAL_QUESTIONS,
   WORKSHOP_STATUS_LABELS,
@@ -519,6 +520,18 @@ export default function WorkshopDetailClient({ slug }: { slug: string }) {
                   <Download className="h-4 w-4" />
                   {ticketPdfBusy ? "Generating e-Ticket PDF…" : "Download e-Ticket PDF"}
                 </button>
+                {(bookingResult.totalAmount ?? 0) > 0 && bookingResult.status !== "confirmed" && (
+                  <div className="pt-2">
+                    <ExtraGatewayButtons
+                      compact
+                      flow="workshop"
+                      amountLabel={formatConverted(bookingResult.totalAmount ?? 0, bookingResult.currency || workshop.currency)}
+                      returnPath={`/workshops/${workshop.slug}`}
+                      onError={(msg) => setBookingError(msg)}
+                      payload={{ ticketCode: bookingResult.ticketCode }}
+                    />
+                  </div>
+                )}
               </div>
             ) : soldOut ? (
               waitlistDone ? (
@@ -656,7 +669,7 @@ export default function WorkshopDetailClient({ slug }: { slug: string }) {
                 </button>
                 {selectedTicket && selectedTicket.price > 0 && (
                   <p className="text-[11px] text-slate-500">
-                    Paid workshops calculate 15% platform commission + 3% + 0.30 processing fee. Online gateway capture completes once live PayPal/Razorpay keys are set.
+                    Paid workshops calculate 15% platform commission + 3% + 0.30 processing fee. Online checkout supports Credit/Debit Card, Stripe, Cashfree, PayPal &amp; Razorpay once keys are configured.
                   </p>
                 )}
               </form>

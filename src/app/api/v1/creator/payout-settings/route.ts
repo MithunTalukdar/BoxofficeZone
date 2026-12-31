@@ -3,25 +3,36 @@ import { z } from "zod";
 import { prisma } from "@/lib/auth";
 import { requireCreatorAccess } from "@/lib/creator-auth";
 import { ensureCreatorPayoutSettings } from "@/lib/server/creator-payouts";
+import {
+  PAYOUT_METHOD_KEYS,
+  cleanExtraFieldsForMethod,
+  getPayoutMethodExtras,
+  mergePayoutSettingsWithExtras,
+  payoutExtrasFieldsSchema,
+  setPayoutMethodExtras,
+  validateExtraPayoutMethod,
+} from "@/lib/server/payout-method-extras";
 
 export async function GET() {
   const { creatorId, error } = await requireCreatorAccess("finance", "view");
   if (error) return error;
 
   const settings = await ensureCreatorPayoutSettings(creatorId!);
-  return NextResponse.json({ data: settings });
+  const extras = await getPayoutMethodExtras("creator", creatorId!);
+  return NextResponse.json({ data: mergePayoutSettingsWithExtras(settings, extras) });
 }
 
 const bodySchema = z
   .object({
     preference: z.enum(["auto", "on_demand"]),
-    method: z.enum(["bank", "paypal", "upi"]),
+    method: z.enum(PAYOUT_METHOD_KEYS),
     paypalEmail: z.string().email().optional(),
     bankAccountHolder: z.string().optional(),
     bankAccountNumber: z.string().optional(),
     bankIfscSwift: z.string().optional(),
     bankName: z.string().optional(),
     upiId: z.string().optional(),
+    ...payoutExtrasFieldsSchema,
   })
   .superRefine((b, ctx) => {
     if (b.method === "paypal" && !b.paypalEmail) {
@@ -33,6 +44,7 @@ const bodySchema = z
     if (b.method === "upi" && !b.upiId) {
       ctx.addIssue({ code: "custom", message: "UPI ID is required.", path: ["upiId"] });
     }
+    validateExtraPayoutMethod(b, ctx);
   });
 
 export async function PUT(request: Request) {
@@ -42,7 +54,13 @@ export async function PUT(request: Request) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json(
-      { error: { code: "VALIDATION_ERROR", message: "Invalid request body.", details: parsed.error.issues } },
+      {
+        error: {
+          code: "VALIDATION_ERROR",
+          message: parsed.error.issues[0]?.message || "Invalid request body.",
+          details: parsed.error.issues,
+        },
+      },
       { status: 400 },
     );
   }
@@ -51,9 +69,6 @@ export async function PUT(request: Request) {
 
   await ensureCreatorPayoutSettings(userId);
 
-  // Only one payout method is ever "current" — saving a new method type
-  // explicitly clears every other type's fields so switching bank→paypal
-  // doesn't leave stale bank details sitting in the database.
   const methodFields = {
     paypalEmail: b.method === "paypal" ? (b.paypalEmail ?? null) : null,
     bankAccountHolder: b.method === "bank" ? (b.bankAccountHolder ?? null) : null,
@@ -68,14 +83,14 @@ export async function PUT(request: Request) {
     data: { preference: b.preference, method: b.method, ...methodFields },
   });
 
-  return NextResponse.json({ data: updated });
+  const extras = cleanExtraFieldsForMethod(b.method, b);
+  await setPayoutMethodExtras("creator", userId, extras);
+
+  return NextResponse.json({ data: mergePayoutSettingsWithExtras(updated, extras) });
 }
 
 const preferenceOnlySchema = z.object({ preference: z.enum(["auto", "on_demand"]) });
 
-// Lightweight update for the Withdraw tab's Auto/On-Demand toggle — doesn't
-// touch the saved payout method, which is only ever edited from Payment
-// Setup (see PUT above).
 export async function PATCH(request: Request) {
   const { creatorId, error } = await requireCreatorAccess("finance", "manage");
   if (error) return error;

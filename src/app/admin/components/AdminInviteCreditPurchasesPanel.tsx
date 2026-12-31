@@ -20,7 +20,14 @@ type Purchase = {
   status: "active" | "expired";
 };
 
-const PAID_VIA_LABEL: Record<string, string> = { wallet: "Wallet (Pay Later)", razorpay: "Razorpay", paypal: "PayPal" };
+const PAID_VIA_LABEL: Record<string, string> = {
+  wallet: "Wallet (Pay Later)",
+  razorpay: "Razorpay",
+  paypal: "PayPal",
+  stripe: "Stripe",
+  cashfree: "Cashfree",
+  card: "Credit / Debit Card",
+};
 
 function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });

@@ -178,6 +178,9 @@ export const WORKSHOP_PAYOUT_METHODS = [
   { value: "upi", label: "UPI" },
   { value: "paypal", label: "PayPal" },
   { value: "razorpay", label: "Razorpay" },
+  { value: "stripe", label: "Stripe" },
+  { value: "cashfree", label: "Cashfree" },
+  { value: "card", label: "Credit / Debit Card (Last 4 only)" },
 ] as const;
 
 export const WORKSHOP_CERTIFICATE_TYPES = [
